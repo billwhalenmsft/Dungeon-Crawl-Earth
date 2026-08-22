@@ -122,6 +122,45 @@ const afterSpec = await page.evaluate(() => {
 check('a designation was applied', !!afterSpec.spec, JSON.stringify(afterSpec));
 check('the ceremony gate is released', afterSpec.pending === null && afterSpec.canAct);
 
+console.log('\nthe cast');
+// Walk up to the floor-three boss and check it speaks in its own register —
+// the utterance's pitch is the proof the casting reached the speech engine.
+await page.evaluate(() => {
+  window.__spoken.length = 0;
+  const g = window.dce.currentGame;
+  const boss = g.monsters.find((m) => m.boss);
+  if (boss) {
+    g.player.x = boss.x;
+    g.player.y = boss.y - 1;
+    g.refreshFov();
+    g.playerWait();
+    window.dce.refresh();
+  }
+});
+await page.waitForTimeout(900);
+const bossSpeech = await page.evaluate(() => window.__spoken);
+const bossLine = bossSpeech.find((u) => u.pitch < 0.7);
+check(
+  'the boss speaks in its own register',
+  !!bossLine,
+  JSON.stringify(bossSpeech.map((u) => [u.pitch, u.text.slice(0, 30)])),
+);
+
+await page.keyboard.press('m');
+await page.waitForTimeout(300);
+const auditionButtons = await page.locator('[data-audition]').count();
+check('the audio panel lists the cast', auditionButtons >= 7, `got ${auditionButtons}`);
+await page.evaluate(() => { window.__spoken.length = 0; });
+await page.locator('[data-audition="boss_gridlock"]').click();
+await page.waitForTimeout(500);
+const audition = await page.evaluate(() => window.__spoken[0]);
+check(
+  'auditioning a character uses its voice',
+  audition && audition.pitch < 0.5,
+  JSON.stringify(audition),
+);
+await page.keyboard.press('Escape');
+
 console.log('\nloot, panels and the collapse');
 await page.evaluate(() => {
   window.dce.currentGame.openLootBox('platinum');

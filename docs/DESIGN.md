@@ -78,6 +78,27 @@ stuck utterance would strand the player on a black screen. Three defences:
 `tests/voice.test.ts` runs the narrator against a fake speech engine and covers
 priority handling, queue trimming and the stuck-utterance case specifically.
 
+### The cast
+
+Everyone who talks is registered in `core/data/characters.ts`: the System, the
+sponsor Announcer, Sixth the safe-room proprietor, and the four bosses. What a
+character says is fiction, so dialogue lives in the core; what they sound like
+is presentation, so the voice treatments live in `client/audio/casting.ts`.
+
+The casting is deliberately audiobook-style: every character is performed by
+the same engine voice the player chose, distinguished only by pitch, rate and
+level — one narrator playing a whole cast. Registers are spread wide on
+purpose; with synthetic voices a subtle difference reads as an accident, a
+large one reads as a character. A test enforces that every cast member sits at
+least a fixed distance from the narrator's baseline.
+
+Bosses get three authored beats — entrance, bloodied, last words — triggered by
+the sim and delivered in first person, while the System's own taunt line stays
+stage direction. Each beat fires exactly once and the fired-state is saved, so
+a reload cannot replay an entrance. Sixth reacts to arrivals, purchases, sales
+and empty pockets, at ambient priority so shopping quickly never queues a
+speech backlog.
+
 ## Sound
 
 Every sound in the game is synthesised at runtime from oscillators and a shared

@@ -307,7 +307,15 @@ export function renderHelp(host: HTMLElement): void {
   `;
 }
 
+export interface CastRow {
+  id: string;
+  name: string;
+  billing: string;
+  voiceNote: string;
+}
+
 export interface AudioPanelState {
+  cast: CastRow[];
   voice: boolean;
   sfx: boolean;
   ambience: boolean;
@@ -363,6 +371,32 @@ export function renderAudio(state: AudioPanelState, host: HTMLElement): void {
           : ''
       }`
         : `<div class="panel-empty">Your browser does not offer speech synthesis, so the System will stay silent. Everything else still works.</div>`
+    }
+
+    ${
+      state.speechAvailable
+        ? `
+    <h3>The cast</h3>
+    <p class="panel-note">
+      One narrator, every part — each character is the same voice in a
+      different register, the way an audiobook does it.
+    </p>
+    <div class="cast-list">
+      ${state.cast
+        .map(
+          (c) => `
+        <div class="cast-row">
+          <span class="cast-body">
+            <span class="cast-name">${c.name}</span>
+            <span class="cast-billing">${c.billing}</span>
+            <span class="cast-note">${c.voiceNote}</span>
+          </span>
+          <button data-audition="${c.id}">Audition</button>
+        </div>`,
+        )
+        .join('')}
+    </div>`
+        : ''
     }
 
     <h3>Sound</h3>

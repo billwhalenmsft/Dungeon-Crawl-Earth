@@ -1,4 +1,6 @@
 import { getSkill } from '../core/data/skills';
+import { castList, voiceFor } from './audio/casting';
+import { getCharacter } from '../core/data/characters';
 import { audioDirector } from './audio/director';
 import { playSfx } from './audio/sfx';
 import { narrator } from './audio/voice';
@@ -669,6 +671,7 @@ export class App {
         renderAudio(
           {
             ...audioDirector.settings,
+            cast: castList(),
             voices: narrator.listVoices(),
             speechAvailable: narrator.available,
           },
@@ -710,6 +713,17 @@ export class App {
   private onPanelClick(e: MouseEvent): void {
     const game = this.game;
     if (!game) return;
+
+    const audition = (e.target as HTMLElement).closest<HTMLElement>('[data-audition]');
+    if (audition?.dataset.audition) {
+      audioDirector.unlock();
+      const character = getCharacter(audition.dataset.audition);
+      if (character) {
+        narrator.stop();
+        narrator.say(character.sample, voiceFor(character.id), 'critical');
+      }
+      return;
+    }
 
     if ((e.target as HTMLElement).closest('[data-audio-test]')) {
       audioDirector.unlock();

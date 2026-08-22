@@ -4,7 +4,8 @@ import type { LogEntry } from '../../core/types';
 import { ambience } from './ambience';
 import { audio } from './context';
 import { playSfx } from './sfx';
-import { narrator, type ProfileName } from './voice';
+import { voiceFor } from './casting';
+import { narrator, type ProfileName, type VoiceProfile } from './voice';
 
 export interface AudioSettings {
   voice: boolean;
@@ -112,7 +113,7 @@ export class AudioDirector {
     ambience.stop();
   }
 
-  /** Speak any log lines the sim flagged as narration. */
+  /** Speak any log lines the sim flagged as narration, each in its own voice. */
   narrateLog(log: LogEntry[]): void {
     for (const entry of log) {
       if (entry.id <= this.lastSpokenLogId) continue;
@@ -186,7 +187,10 @@ export class AudioDirector {
   }
 }
 
-function profileFor(entry: LogEntry): ProfileName {
+function profileFor(entry: LogEntry): ProfileName | VoiceProfile {
+  // A named speaker always wins: a boss line stays in the boss's register even
+  // when its tone is 'danger'.
+  if (entry.speaker && entry.speaker !== 'system') return voiceFor(entry.speaker);
   if (entry.tone === 'sponsor') return 'sponsor';
   if (entry.tone === 'danger') return 'urgent';
   return 'system';

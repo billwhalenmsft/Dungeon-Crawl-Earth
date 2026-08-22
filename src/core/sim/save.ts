@@ -38,6 +38,10 @@ export interface SaveData {
   over: boolean;
   victory: boolean;
   pendingSpecialization: string[] | null;
+  /** Once-only dialogue beats, so a reload cannot replay an entrance. */
+  announcedBosses?: string[];
+  bloodiedBosses?: string[];
+  greetedDepths?: number[];
   map: {
     width: number;
     height: number;
@@ -73,6 +77,9 @@ export function serialize(game: Game): SaveData {
     over: game.over,
     victory: game.victory,
     pendingSpecialization: clone(game.pendingSpecialization),
+    announcedBosses: [...game.announcedBosses],
+    bloodiedBosses: [...game.bloodiedBosses],
+    greetedDepths: [...game.greetedDepths],
     map: {
       width: game.map.width,
       height: game.map.height,
@@ -119,6 +126,9 @@ export function deserialize(data: SaveData): Game {
   game.over = data.over;
   game.victory = data.victory;
   game.pendingSpecialization = data.pendingSpecialization ?? null;
+  game.announcedBosses = new Set(data.announcedBosses ?? []);
+  game.bloodiedBosses = new Set(data.bloodiedBosses ?? []);
+  game.greetedDepths = new Set(data.greetedDepths ?? []);
 
   const map = new DungeonMap(data.map.width, data.map.height);
   map.tiles = Uint8Array.from(data.map.tiles);

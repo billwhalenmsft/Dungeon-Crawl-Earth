@@ -1,4 +1,5 @@
 import type { LogEntry } from '../../core/types';
+import { speakerName } from '../audio/casting';
 import { TONE_COLORS } from '../render/palette';
 
 /** Append-only message log with autoscroll that yields to manual scrolling. */
@@ -24,7 +25,18 @@ export class MessageLog {
       const line = document.createElement('div');
       line.className = `log-line log-${entry.tone}`;
       line.style.color = TONE_COLORS[entry.tone];
-      line.textContent = entry.text;
+      // Dialogue is attributed in the log the way a script would do it. The
+      // voice does not read the attribution — it just performs the character.
+      const name = speakerName(entry.speaker);
+      if (name) {
+        const label = document.createElement('span');
+        label.className = 'log-speaker';
+        label.textContent = `${name} — `;
+        line.appendChild(label);
+        line.appendChild(document.createTextNode(entry.text));
+      } else {
+        line.textContent = entry.text;
+      }
       this.root.appendChild(line);
       this.lastRendered = entry.id;
     }

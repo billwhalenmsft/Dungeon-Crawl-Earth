@@ -37,7 +37,7 @@ export type ProfileName = keyof typeof PROFILES;
 
 interface QueuedLine {
   text: string;
-  profile: ProfileName;
+  profile: VoiceProfile;
   onStart?: () => void;
   onEnd?: () => void;
 }
@@ -134,7 +134,7 @@ export class Narrator {
 
   say(
     text: string,
-    profile: ProfileName = 'system',
+    profile: ProfileName | VoiceProfile = 'system',
     priority: VoicePriority = 'normal',
     hooks?: { onStart?: () => void; onEnd?: () => void },
   ): void {
@@ -162,7 +162,8 @@ export class Narrator {
     // while ago. Drop the stale middle rather than falling further behind.
     if (this.queue.length > 3) this.queue.splice(0, this.queue.length - 3);
 
-    this.queue.push({ text: line, profile, onStart: hooks?.onStart, onEnd: hooks?.onEnd });
+    const resolved: VoiceProfile = typeof profile === 'string' ? PROFILES[profile] : profile;
+    this.queue.push({ text: line, profile: resolved, onStart: hooks?.onStart, onEnd: hooks?.onEnd });
     this.pump();
   }
 
@@ -184,7 +185,7 @@ export class Narrator {
     if (!next) return;
 
     const utterance = new SpeechSynthesisUtterance(next.text);
-    const profile = PROFILES[next.profile];
+    const profile = next.profile;
     utterance.rate = profile.rate;
     utterance.pitch = profile.pitch;
     utterance.volume = profile.volume * this.volume;

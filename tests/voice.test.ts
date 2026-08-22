@@ -163,6 +163,36 @@ describe('the narrator', () => {
     expect(spoken[0].pitch).toBeGreaterThan(1);
   });
 
+  it('performs a character when handed a voice profile object', async () => {
+    // The cast system passes raw profiles rather than named presets, so a
+    // boss's register must land on the utterance exactly as specified.
+    const n = await freshNarrator();
+    n.say('MERGE.', { rate: 0.72, pitch: 0.45, volume: 1 });
+    await flush();
+    expect(spoken[0].pitch).toBeCloseTo(0.45, 5);
+    expect(spoken[0].rate).toBeCloseTo(0.72, 5);
+  });
+
+  it('keeps characters distinct from the narrator baseline', async () => {
+    const { PROFILES } = await import('../src/client/audio/voice');
+    const { CAST_VOICES } = await import('../src/client/audio/casting');
+    const base = PROFILES.system;
+    for (const [id, voice] of Object.entries(CAST_VOICES)) {
+      if (id === 'system') continue;
+      const distinct =
+        Math.abs(voice.pitch - base.pitch) >= 0.08 || Math.abs(voice.rate - base.rate) >= 0.08;
+      expect(distinct, `${id} is too close to the narrator to read as a character`).toBe(true);
+    }
+  });
+
+  it('casts every registered character', async () => {
+    const { CHARACTERS } = await import('../src/core/data/characters');
+    const { CAST_VOICES } = await import('../src/client/audio/casting');
+    for (const character of CHARACTERS) {
+      expect(CAST_VOICES[character.id], `${character.id} has no voice`).toBeDefined();
+    }
+  });
+
   it('never strands a caller when the engine goes silent', async () => {
     // The failure this guards against: an engine that accepts speak() and
     // never fires onend, leaving an awaiting cinematic on a black screen.

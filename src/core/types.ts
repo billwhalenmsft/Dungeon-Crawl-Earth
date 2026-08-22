@@ -264,4 +264,11 @@ export interface LogEntry {
   tone: LogTone;
   turn: number;
   narrate: Narration;
+  /**
+   * Who is talking, from the character registry in data/characters.ts.
+   * Absent means the System (or, when narrate is false, nobody — plain
+   * interface text). The client renders dialogue with the speaker's name and
+   * voices it with the speaker's own treatment.
+   */
+  speaker?: string;
 }

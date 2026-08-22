@@ -1,4 +1,5 @@
 import { BOSS_BY_DEPTH, getMonster, monstersForDepth } from '../data/monsters';
+import { BOSS_DIALOGUE, SIXTH_LINES, type SixthSituation } from '../data/characters';
 import { FINAL_DEPTH, themeFor, type FloorTheme } from '../data/floors';
 import {
   SPECIALIZATION_DEPTH,
@@ -85,7 +86,11 @@ export class Game {
   over = false;
   victory = false;
   /** Bosses already announced, so the reveal only lands once per boss. */
-  private announcedBosses = new Set<string>();
+  announcedBosses = new Set<string>();
+  /** Bosses that have delivered their below-half-health line. */
+  bloodiedBosses = new Set<string>();
+  /** Floors where Sixth has already greeted the player. */
+  greetedDepths = new Set<number>();
 
   /**
    * Specialisation ids on offer, or null when there is no pending choice.
@@ -295,8 +300,13 @@ export class Game {
 
   // ---------------------------------------------------------------- logging
 
-  addLog(text: string, tone: LogTone = 'plain', narrate: Narration = false): void {
-    this.log.push({ id: this.logCounter++, text, tone, turn: this.turn, narrate });
+  addLog(
+    text: string,
+    tone: LogTone = 'plain',
+    narrate: Narration = false,
+    speaker?: string,
+  ): void {
+    this.log.push({ id: this.logCounter++, text, tone, turn: this.turn, narrate, speaker });
     // Bound the log so a long run cannot grow memory without limit.
     if (this.log.length > 400) this.log.splice(0, this.log.length - 400);
   }
@@ -362,7 +372,11 @@ export class Game {
       this.addLog('Stairs down. [>] to descend.', 'system');
     }
     if (this.inSafeRoom && this.shop.length > 0) {
-      this.addLog('A safe room. Something in here is willing to trade. [b] to browse.', 'system');
+      this.addLog('A safe room. [b] to browse the stock.', 'system');
+      if (!this.greetedDepths.has(this.depth)) {
+        this.greetedDepths.add(this.depth);
+        this.speakSixth(this.depth >= 5 ? 'deepGreeting' : 'greeting', 'normal');
+      }
     }
   }
 
@@ -727,11 +741,15 @@ export class Game {
     if (index < 0) return fail('Not for sale.');
     const item = this.shop[index];
     const cost = Math.round(item.value * 1.6);
-    if (this.player.gold < cost) return fail(`Need ${cost} gold.`);
+    if (this.player.gold < cost) {
+      this.speakSixth('broke', 'ambient');
+      return fail(`Need ${cost} gold.`);
+    }
     this.player.gold -= cost;
     this.shop.splice(index, 1);
     this.player.inventory.push(item);
     this.addLog(`Bought ${item.name} for ${cost} gold.`, 'loot');
+    this.speakSixth('purchase', 'ambient');
     this.emit({ type: 'purchase', actor: this.player, item, cost });
     return OK;
   }
@@ -744,6 +762,7 @@ export class Game {
     const value = Math.max(1, Math.round(item.value * 0.45));
     this.player.gold += value;
     this.addLog(`Sold ${item.name} for ${value} gold.`, 'loot');
+    this.speakSixth('sale', 'ambient');
     this.emit({ type: 'gold', actor: this.player, amount: value });
     return OK;
   }
@@ -905,6 +924,7 @@ export class Game {
     }
     this.refreshFov();
     this.announceBosses();
+    this.checkBossBanter();
     this.checkMeta();
   }
 
@@ -968,7 +988,13 @@ export class Game {
       this.addLog('', 'plain');
       this.addLog(`${monster.name.toUpperCase()}`, 'danger', 'critical');
       const taunt = def?.taunt?.[0];
-      if (taunt) this.addLog(taunt, 'danger', 'normal');
+      if (taunt) this.addLog(taunt, 'danger', false);
+      // The boss gets its own voice: a first-person line in its own register,
+      // where the System's taunt above is just stage direction.
+      const dialogue = BOSS_DIALOGUE[monster.defId];
+      if (dialogue) {
+        this.addLog(this.rng.pick(dialogue.sighted), 'danger', 'normal', monster.defId);
+      }
       this.emit({ type: 'bossSighted', boss: monster });
     }
   }
@@ -1102,9 +1128,33 @@ export class Game {
 
   // ---------------------------------------------------------------- kills
 
+  /**
+   * A boss dropping below half health gets one mid-fight line. Called after
+   * anything that damages monsters; cheap enough to run unconditionally.
+   */
+  private checkBossBanter(): void {
+    for (const monster of this.monsters) {
+      if (!monster.alive || !monster.boss) continue;
+      if (this.bloodiedBosses.has(monster.id)) continue;
+      if (monster.hp > monster.maxHp / 2) continue;
+      this.bloodiedBosses.add(monster.id);
+      const dialogue = BOSS_DIALOGUE[monster.defId];
+      if (dialogue) {
+        this.addLog(this.rng.pick(dialogue.bloodied), 'danger', 'normal', monster.defId);
+      }
+    }
+  }
+
   private killActor(killer: Actor, victim: Actor): void {
     victim.alive = false;
     victim.hp = 0;
+    if (victim.boss) {
+      const dialogue = BOSS_DIALOGUE[victim.defId];
+      // Last words interrupt: a boss death is the biggest beat a floor has.
+      if (dialogue) {
+        this.addLog(this.rng.pick(dialogue.death), 'danger', 'critical', victim.defId);
+      }
+    }
     this.addLog(`The ${victim.name} dies.`, 'good');
     this.emit({ type: 'kill', killer, victim });
     this.emit({ type: 'death', victim });
@@ -1167,7 +1217,7 @@ export class Game {
     const sponsor = this.showrunner.checkSponsors();
     if (sponsor) {
       this.addLog(`SPONSOR: ${sponsor.name}`, 'sponsor');
-      this.addLog(sponsor.offer, 'sponsor', 'normal');
+      this.addLog(sponsor.offer, 'sponsor', 'normal', 'announcer');
       this.emit({ type: 'sponsor', id: sponsor.id, name: sponsor.name, offer: sponsor.offer });
     }
   }
@@ -1203,6 +1253,10 @@ export class Game {
     const stats = derive(this.player);
     this.player.hp = Math.min(this.player.hp, stats.maxHp);
     this.player.mp = Math.min(this.player.mp, stats.maxMp);
+  }
+
+  private speakSixth(situation: SixthSituation, narrate: Narration): void {
+    this.addLog(this.rng.pick(SIXTH_LINES[situation]), 'plain', narrate, 'sixth');
   }
 
   refreshFov(): void {

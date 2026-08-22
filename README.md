@@ -40,6 +40,28 @@ you a hint, so `Stairs down. [>] to descend.` stays silent while
 `Floor three. Retail. Statistically the most popular floor with viewers, and the
 least popular with crawlers.` does not.
 
+## One narrator, every part
+
+The game has a cast now, voiced the way the audiobooks do it: one narrator
+performing every character in a different register. Each speaker is the same
+engine voice you chose, re-pitched and re-paced into someone else — which is
+also the only approach that works on a device with a single installed voice.
+
+- **The System** — flat, low, unhurried. Your narrator.
+- **The Announcer** — brighter and faster. Reads the sponsor spots.
+- **Sixth** — the safe-room proprietor. Reedy, quick, friendly in a way that
+  makes you count your fingers. Greets you, comments on your purchases, and
+  declines to extend credit.
+- **The four bosses** — each with a first-person entrance line, a mid-fight
+  line when bloodied, and last words. Gridlock idles at the very bottom of the
+  engine's range; the Curator is light, brisk and dreadfully polite.
+
+Dialogue is attributed in the log like a script (`Sixth — "Welcome in…"`) but
+the voice never reads the attribution — it just performs the character. Press
+<kbd>m</kbd> for the cast list, where every character can be auditioned.
+
+![The cast panel](docs/screenshot-cast.png)
+
 **Every sound in the game is synthesised in the browser.** There are no audio
 files — hits, crits, loot chimes, the level-up fanfare and the per-floor
 ambient drone are all built from oscillators at runtime, and the drone pitches
@@ -120,7 +142,7 @@ src/client/   everything DOM-side
   render/       canvas renderer and effects
   ui/           HUD, panels, cinematics, the class ceremony
 scripts/      balance probe and browser smoke test
-tests/        92 tests over the core and the narrator
+tests/        106 tests over the core, the narrator and the cast
 ```
 
 The split is load-bearing, not cosmetic. `src/core` never touches `document` or
@@ -137,9 +159,10 @@ sheet.
 ## Working on it
 
 ```bash
-npm test            # 92 tests: determinism, map connectivity, FOV symmetry,
+npm test            # 106 tests: determinism, map connectivity, FOV symmetry,
                     # combat maths, loot bounds, save/load fidelity, the
-                    # ceremony gate, and what the System is allowed to say
+                    # ceremony gate, what the System is allowed to say, and
+                    # the cast — every character voiced, every boss's beats
 npm run typecheck
 npm run balance     # headless autopilot across all four classes
 npm run smoke       # drives the real UI in Chromium: ceremony, descent, loot,
