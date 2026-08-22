@@ -59,7 +59,7 @@ export const ITEM_DEFS: ItemDef[] = [
   // --- Consumables ---
   { id: 'stim_patch', name: 'Stim Patch', kind: 'consumable', glyph: '!', baseRarity: 'common', effect: { type: 'heal', amount: 35 }, value: 25, weight: 14, minDepth: 1 },
   { id: 'trauma_kit', name: 'Trauma Kit', kind: 'consumable', glyph: '!', baseRarity: 'uncommon', effect: { type: 'heal', amount: 110 }, value: 90, weight: 9, minDepth: 3 },
-  { id: 'signal_flask', name: 'Signal Flask', kind: 'consumable', glyph: '!', baseRarity: 'common', effect: { type: 'restoreMp', amount: 30 }, value: 28, weight: 12, minDepth: 1 },
+  { id: 'signal_flask', name: 'Mana Flask', kind: 'consumable', glyph: '!', baseRarity: 'common', effect: { type: 'restoreMp', amount: 30 }, value: 28, weight: 12, minDepth: 1 },
   { id: 'clean_slate', name: 'Clean Slate', kind: 'consumable', glyph: '!', baseRarity: 'uncommon', effect: { type: 'cure' }, value: 60, weight: 8, minDepth: 2 },
   { id: 'adrenal_shot', name: 'Adrenal Shot', kind: 'consumable', glyph: '!', baseRarity: 'uncommon', effect: { type: 'buff', status: 'hasted', duration: 15, power: 1 }, value: 80, weight: 8, minDepth: 2 },
   { id: 'iron_draught', name: 'Iron Draught', kind: 'consumable', glyph: '!', baseRarity: 'rare', effect: { type: 'buff', status: 'shielded', duration: 12, power: 10 }, value: 140, weight: 6, minDepth: 4 },

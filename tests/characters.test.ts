@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_DIALOGUE, CHARACTERS, SIXTH_LINES, getCharacter } from '../src/core/data/characters';
+import {
+  BOPCA_LINES,
+  BOSS_DIALOGUE,
+  CHARACTERS,
+  ELSEWHERE_LINES,
+  ODETTE_LINES,
+  getCharacter,
+} from '../src/core/data/characters';
 import { BOSS_BY_DEPTH } from '../src/core/data/monsters';
 import { Game } from '../src/core/sim/game';
 import { deserialize, serialize } from '../src/core/sim/save';
@@ -46,10 +53,15 @@ describe('the cast data', () => {
     }
   });
 
-  it('covers every shop situation Sixth can be in', () => {
-    for (const pool of Object.values(SIXTH_LINES)) {
-      expect(pool.length).toBeGreaterThan(0);
+  it('covers every shop situation Pergo can be in', () => {
+    for (const pool of Object.values(BOPCA_LINES)) {
+      expect((pool as readonly string[]).length).toBeGreaterThan(0);
     }
+  });
+
+  it('gives the after-show and the season dispatches material', () => {
+    expect(ODETTE_LINES.length).toBeGreaterThan(0);
+    expect(ELSEWHERE_LINES.length).toBeGreaterThan(0);
   });
 });
 
@@ -110,7 +122,7 @@ describe('boss dialogue in play', () => {
   });
 });
 
-describe('Sixth in play', () => {
+describe('Pergo in play', () => {
   function enterShop(game: Game): boolean {
     for (let y = 0; y < game.map.height; y++) {
       for (let x = 0; x < game.map.width; x++) {
@@ -133,40 +145,57 @@ describe('Sixth in play', () => {
   it('greets the player on arrival, once per floor', () => {
     const game = gameAtDepth(1, 'shop-seed');
     if (!enterShop(game)) return; // this seed's safe room entrance is blocked; other seeds cover it
-    const greetings = linesBy(game, 'sixth');
+    const greetings = linesBy(game, 'bopca');
     expect(greetings.length).toBe(1);
     game.playerWait();
     game.playerWait();
-    expect(linesBy(game, 'sixth').length).toBe(1);
+    expect(linesBy(game, 'bopca').length).toBe(1);
   });
 
   it('comments on a purchase and refuses the broke', () => {
     const game = gameAtDepth(1, 'shop-seed-2');
     if (!enterShop(game)) return;
-    const before = linesBy(game, 'sixth').length;
+    const before = linesBy(game, 'bopca').length;
 
     game.player.gold = 100000;
     const item = game.shop[0];
     expect(game.buy(item.id).ok).toBe(true);
-    expect(linesBy(game, 'sixth').length).toBeGreaterThan(before);
+    expect(linesBy(game, 'bopca').length).toBeGreaterThan(before);
 
     game.player.gold = 0;
     const next = game.shop[0];
     if (next) {
       expect(game.buy(next.id).ok).toBe(false);
-      const texts = linesBy(game, 'sixth').map((e) => e.text);
-      expect(texts.some((t) => (SIXTH_LINES.broke as readonly string[]).includes(t))).toBe(true);
+      const texts = linesBy(game, 'bopca').map((e) => e.text);
+      expect(texts.some((t) => (BOPCA_LINES.broke as readonly string[]).includes(t))).toBe(true);
     }
   });
 });
 
-describe('the announcer', () => {
+describe('Zev', () => {
   it('reads the sponsor offers', () => {
     const game = gameAtDepth(1, 'sponsor-seed');
     game.showrunner.viewers = 10000;
     game.playerWait();
-    const announcer = linesBy(game, 'announcer');
-    expect(announcer.length).toBeGreaterThan(0);
-    expect(announcer[0].narrate).toBe('normal');
+    const zev = linesBy(game, 'zev');
+    expect(zev.length).toBeGreaterThan(0);
+    expect(zev[0].narrate).toBe('normal');
+  });
+});
+
+describe('Odette', () => {
+  it('wants a word after a boss dies on camera', () => {
+    const game = gameAtDepth(3, 'odette-seed');
+    const boss = game.monsters.find((m) => m.boss)!;
+    game.player.x = boss.x;
+    game.player.y = boss.y - 1;
+    boss.hp = 1;
+    for (let i = 0; i < 30 && boss.alive && !game.over; i++) {
+      game.playerMove(boss.x - game.player.x, boss.y - game.player.y);
+    }
+    expect(boss.alive).toBe(false);
+    const odette = linesBy(game, 'odette');
+    expect(odette.length).toBe(1);
+    expect(ODETTE_LINES).toContain(odette[0].text);
   });
 });

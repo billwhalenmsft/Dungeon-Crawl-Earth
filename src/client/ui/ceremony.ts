@@ -149,19 +149,19 @@ export class Ceremony {
 export function openingCeremony(playerName: string): CeremonyConfig {
   return {
     kind: 'opening',
-    title: 'PROVISIONAL CLASS ASSIGNMENT',
+    title: 'DUNGEON CRAWLER WORLD: EARTH',
     preamble: [
       { text: 'Connection established.', className: 'cine-dim', hold: 300 },
       {
-        text: `Good evening. At 09:14 local time, every structure on your planet was removed. You are standing in what is underneath it.`,
+        text: `Good evening. At 09:14 local time, every structure on your planet was collapsed into the World Dungeon. You are standing in what is underneath it.`,
         hold: 500,
       },
       {
-        text: `You are being broadcast. Your audience is large, distant, and paying. This is not a rescue operation and there is no appeal process.`,
+        text: `This crawl is operated by the Borant Corporation and broadcast live to the galaxy. Your audience is large, distant, and paying. There is no appeal process.`,
         hold: 500,
       },
       {
-        text: `${playerName}. Before you descend, the production requires a provisional class. Choose carefully, or do not. It rates about the same either way.`,
+        text: `${playerName}. Before you descend, the tutorial requires a provisional class. Choose carefully, or do not. It rates about the same either way.`,
         hold: 300,
       },
     ],
@@ -201,7 +201,7 @@ export function specializationCeremony(
     preamble: [
       { text: 'Interrupting your descent.', className: 'cine-dim', hold: 260 },
       {
-        text: `${playerName}. Floor three. ${stats.kills} confirmed kills. An audience of ${stats.viewers}. You have been provisional long enough.`,
+        text: `${playerName}. You have cleared the second floor, which makes this mandatory. ${stats.kills} confirmed kills. An audience of ${stats.viewers}. You have been provisional long enough.`,
         hold: 460,
       },
       {
@@ -218,7 +218,7 @@ export function specializationCeremony(
       pitch: spec!.pitch,
       bullets: [
         `+${spec!.hpBonus} max health`,
-        `+${spec!.mpBonus} max signal`,
+        `+${spec!.mpBonus} max mana`,
         ...Object.entries(spec!.attrs).map(([k, v]) => `+${v} ${k.toUpperCase()}`),
         getSkill(spec!.skillId)?.name ?? spec!.skillId,
       ],
@@ -226,10 +226,10 @@ export function specializationCeremony(
     confirm: [
       { text: 'Designation confirmed. {name}.', className: 'cine-accent', hold: 420 },
       {
-        text: 'Your file has been updated. Your odds have been recalculated. Several of our sponsors have moved money.',
+        text: 'Your file has been updated. Your odds have been recalculated. Several of Borant’s sponsors have moved money.',
         hold: 420,
       },
-      { text: 'Return to the floor.', hold: 300 },
+      { text: 'Welcome to the Over City. Return to the floor.', hold: 300 },
     ],
   };
 }

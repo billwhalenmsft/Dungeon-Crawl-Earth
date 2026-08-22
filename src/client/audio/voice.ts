@@ -187,7 +187,7 @@ export class Narrator {
     return text
       .replace(/<[^>]*>/g, ' ')
       .replace(/\bHP\b/g, 'health')
-      .replace(/\bMP\b/g, 'signal')
+      .replace(/\bMP\b/g, 'mana')
       .replace(/\bXP\b/g, 'experience')
       .replace(/—/g, ', ')
       .replace(/\s+/g, ' ')

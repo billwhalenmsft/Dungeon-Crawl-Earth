@@ -174,13 +174,27 @@ export function makeItemById(ids: IdGen, rng: RNG, defId: string, rarity?: Rarit
   return makeItem(ids, rng, def, rarity ?? def.baseRarity);
 }
 
-export function makeLootBox(ids: IdGen, tier: BoxTier): Item {
-  const names: Record<BoxTier, string> = {
-    bronze: 'Bronze Loot Box',
-    silver: 'Silver Loot Box',
-    gold: 'Gold Loot Box',
-    platinum: 'Platinum Loot Box',
-    celestial: 'Celestial Loot Box',
+/**
+ * Box types follow the books: Adventurer Boxes are found on the floor, Boss
+ * Boxes drop from bosses, Fan Boxes arrive with achievements, and Benefactor
+ * Boxes come from sponsors. The type is flavour on the name; the tier drives
+ * the loot table.
+ */
+export type BoxKind = 'adventurer' | 'boss' | 'fan' | 'benefactor';
+
+export function makeLootBox(ids: IdGen, tier: BoxTier, kind: BoxKind = 'adventurer'): Item {
+  const tierNames: Record<BoxTier, string> = {
+    bronze: 'Bronze',
+    silver: 'Silver',
+    gold: 'Gold',
+    platinum: 'Platinum',
+    celestial: 'Celestial',
+  };
+  const kindNames: Record<BoxKind, string> = {
+    adventurer: 'Adventurer Box',
+    boss: 'Boss Box',
+    fan: 'Fan Box',
+    benefactor: 'Benefactor Box',
   };
   const values: Record<BoxTier, number> = {
     bronze: 40,
@@ -192,7 +206,7 @@ export function makeLootBox(ids: IdGen, tier: BoxTier): Item {
   return {
     id: ids.next('item'),
     defId: `box_${tier}`,
-    name: names[tier],
+    name: `${tierNames[tier]} ${kindNames[kind]}`,
     kind: 'lootbox',
     rarity: tier === 'celestial' ? 'celestial' : tier === 'platinum' ? 'legendary' : 'uncommon',
     glyph: '□',

@@ -17,11 +17,14 @@ export const CAST_VOICES: Record<string, VoiceProfile> = {
   // The baseline everyone else is measured against.
   system: { rate: 0.98, pitch: 0.82, volume: 1 },
 
-  // The ad read: brighter, quicker, relentlessly upbeat.
-  announcer: { rate: 1.12, pitch: 1.12, volume: 0.95 },
+  // Zev, Borant PR: brisk, bright, professionally exhausted.
+  zev: { rate: 1.12, pitch: 1.12, volume: 0.95 },
 
-  // Sixth: reedy and quick, pitched well above everyone.
-  sixth: { rate: 1.15, pitch: 1.42, volume: 0.95 },
+  // Pergo the bopca: reedy and quick, pitched well above everyone.
+  bopca: { rate: 1.15, pitch: 1.42, volume: 0.95 },
+
+  // Odette: measured, silky, a half-step above the System and far more amused.
+  odette: { rate: 0.96, pitch: 1.08, volume: 1 },
 
   // The Fountain: slow and deep, syllables surfacing one at a time.
   boss_fountain: { rate: 0.78, pitch: 0.62, volume: 1 },

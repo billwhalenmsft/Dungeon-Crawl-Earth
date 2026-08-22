@@ -60,7 +60,7 @@ export const SPECIALIZATIONS: SpecializationDef[] = [
     name: 'Broadcast Tyrant',
     tagline: 'The feed is yours now.',
     description:
-      'You stop borrowing the signal and start owning it. Enormous area damage, catastrophic signal costs, no margin for error.',
+      'You stop borrowing the signal and start owning it. Enormous area damage, catastrophic mana costs, no margin for error.',
     pitch:
       'Designation: Broadcast Tyrant. You have been taking more bandwidth than you were allocated. Legal advises we make it official rather than admit we cannot stop you.',
     attrs: { int: 5, wis: 3 },

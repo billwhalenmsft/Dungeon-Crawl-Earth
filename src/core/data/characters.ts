@@ -1,14 +1,13 @@
 /**
- * The cast.
+ * The cast of this season of Dungeon Crawler World: Earth.
  *
- * Everyone who speaks in the game is registered here: the System, the sponsor
- * announcer, the safe-room proprietor, and the bosses. Dialogue lives in the
- * core because *what* a character says is fiction, not presentation — the
- * client only decides what they sound like.
+ * Character roles follow the source books — the System AI narrates, Zev
+ * handles PR for the Borant Corporation, Bopcas staff the safe rooms, Odette
+ * hosts the after-show — but every line of dialogue is original to this fan
+ * game, and individual characters not named in the books (Pergo) are our own.
  *
  * Log entries carry a `speaker` id from this registry; the audio layer maps
- * each id to a distinct voice treatment, audiobook-style: one narrator, many
- * voices.
+ * each id to its recorded voice.
  */
 export interface CharacterDef {
   id: string;
@@ -24,53 +23,61 @@ export interface CharacterDef {
 export const CHARACTERS: CharacterDef[] = [
   {
     id: 'system',
-    name: 'The System',
-    billing: 'Your narrator. Unsympathetic. Contractually present.',
-    voiceNote: 'Flat, low, unhurried. Reads your death like a schedule change.',
+    name: 'The System AI',
+    billing: 'Runs the interface, the achievements, and your life expectancy.',
+    voiceNote: 'Your device’s own synthetic voice — it is a machine, and sounds like one.',
     sample:
-      'Floor three. Retail. Statistically the most popular floor with viewers, and the least popular with crawlers.',
+      'New achievement. You have survived longer than projected. Several actuaries have been dismissed.',
   },
   {
-    id: 'announcer',
-    name: 'The Announcer',
-    billing: 'Reads the ad breaks. Loves every product equally and none of them.',
-    voiceNote: 'Brighter and faster than the System. Permanently mid-smile.',
+    id: 'zev',
+    name: 'Zev',
+    billing: 'Borant Corporation public relations. Your liaison, unfortunately for her.',
+    voiceNote: 'Brisk, upbeat, professionally exhausted. Reads sponsor copy like it is true.',
     sample:
-      'This descent is brought to you by Grub and Co. Nutritional Paste. Grub and Co. — it is technically food!',
+      'Hi, hi — Zev, from the Communications Department. Wonderful footage today. Please stop showing the cameras your rude gestures; it is a nightmare for the sponsors.',
   },
   {
-    id: 'sixth',
-    name: 'Sixth',
-    billing: 'Safe-room proprietor. Calls himself Sixth. Declines to say of what.',
-    voiceNote: 'Quick, reedy, friendly in a way that makes you count your fingers.',
+    id: 'bopca',
+    name: 'Pergo',
+    billing: 'The bopca who staffs your safe rooms. Contractually cheerful.',
+    voiceNote: 'Quick, reedy, eager to please. Not permitted to discuss certain topics.',
     sample:
-      'Welcome in, welcome in! No biting in here, that is the one rule. Everything else is negotiable.',
+      'Welcome, welcome, crawler! Food is hot, beds are clean, and I am not allowed to answer that question, whatever it was going to be.',
+  },
+  {
+    id: 'odette',
+    name: 'Odette',
+    billing: 'Former crawler. Host of Dungeon Crawler After Hours.',
+    voiceNote: 'Silky, amused, older than the show and letting you know it.',
+    sample:
+      'Darling, wonderful carnage. When you are done not dying, my producers would love a word. Everyone watches After Hours. Everyone who matters, anyway.',
   },
   {
     id: 'boss_fountain',
     name: 'The Fountain',
-    billing: 'Floor three. Has been collecting wishes. Would like to discuss terms.',
+    billing: 'City Boss of the Over City. Has been collecting wishes. Would like to discuss terms.',
     voiceNote: 'Slow, deep, wet. Every sentence arrives like it rose from the bottom.',
     sample: 'You threw a coin in me once. I have not forgotten what you asked for.',
   },
   {
     id: 'boss_gridlock',
     name: 'Gridlock',
-    billing: 'Floor five. Nine highways of stationary traffic, fused and furious.',
+    billing: 'Floor Boss of the Iron Tangle. Every train on Earth, fused and furious.',
     voiceNote: 'Deepest voice in the show, ground out slowly, idling between words.',
-    sample: 'Merge. MERGE. You will all get where you are going. Nowhere. Together.',
+    sample: 'All aboard. ALL. ABOARD. This is a non-stopping service. To nowhere. Forever.',
   },
   {
     id: 'boss_curator',
     name: 'The Curator',
-    billing: 'Floor seven. Runs the Museum of You. Has already labelled your case.',
+    billing: 'Keeper of the seventh floor. Has already labelled your case.',
     voiceNote: 'Light, precise, dreadfully polite. Faster than comfort allows.',
     sample: 'Please do not bleed on the exhibits. You are the exhibits.',
   },
   {
     id: 'boss_showrunner',
     name: 'The Showrunner',
-    billing: 'Floor nine. Has your file, your ratings, and a budget.',
+    billing: 'Floor Boss of the ninth. Has your file, your ratings, and a budget.',
     voiceNote: 'Close to the System, but warmer — which is worse.',
     sample: 'I have watched every minute of you. Notes-wise, I have just the one: die better.',
   },
@@ -107,16 +114,16 @@ export const BOSS_DIALOGUE: Record<string, BossDialogue> = {
   },
   boss_gridlock: {
     sighted: [
-      'STOP. You are in MY lane. Every lane. Is my lane.',
-      'Nine highways I ate, and still they honked. Do you want to hear it? The honking?',
+      'Tickets. TICKETS. You are travelling without a ticket, and the penalty... is the journey.',
+      'Every train on your world ran through me eventually. None of them ever left. Platform one. For you.',
     ],
     bloodied: [
-      'You DENT me? I have swallowed BRIDGES.',
-      'That is fine. That is FINE. I contain nine thousand airbags and NONE of them deployed for me.',
+      'You DENT me? I have swallowed BRIDGES. I have eaten TIMETABLES.',
+      'That is fine. That is FINE. Rail replacement service will now operate. The service is teeth.',
     ],
     death: [
       'Finally... it is... moving...',
-      'Green... the light is... green...',
+      'End of... the line... mind the gap... between me... and everything...',
     ],
   },
   boss_curator: {
@@ -151,31 +158,53 @@ export const BOSS_DIALOGUE: Record<string, BossDialogue> = {
 
 // ----------------------------------------------------------------- the shop
 
-/** Sixth's lines, drawn by situation. Original character, original voice. */
-export const SIXTH_LINES = {
+/** Pergo's lines, drawn by situation. Bopcas are canon; Pergo is ours. */
+export const BOPCA_LINES = {
   greeting: [
-    'Welcome in, welcome in! No biting in here, that is the one rule. Everything else is negotiable.',
-    'A live one! Come in, sit, browse. The last three customers left in buckets, so you are already my favourite.',
-    'Ah, a crawler with money. Or a crawler with hope. I accept exactly one of those.',
-    'In, in, quickly — nothing follows you past my door. Professional courtesy between monsters, you understand.',
+    'Welcome, welcome, crawler! Food is hot, beds are clean, and I am contractually delighted to see you.',
+    'A live one! Come in, come in. The last party through here tipped in teeth, so you are already my favourite.',
+    'In, in, quickly — nothing follows you past my door. Borant is very firm about that, and about almost nothing else.',
+    'Oh, wonderful, a customer with all their limbs. Browse! Rest! Please do not ask me about the deeper floors; they take it out of my pay.',
   ],
   deepGreeting: [
     'You are still alive? Down HERE? Either you are very good or the show is saving you for something. Buy a potion either way.',
-    'This deep, my prices go up and my questions go away. Welcome back.',
+    'This deep, my prices go up and my questions go away. Welcome back, crawler.',
   ],
   purchase: [
-    'Sold! No refunds, no returns, no telling the audience where you got it.',
+    'Sold! No refunds, no returns, and thank you for shopping somewhere the monsters cannot reach.',
     'A wise purchase. Or a desperate one. From my side of the counter they ring up the same.',
-    'Pleasure doing business. If you die, do it far from the shop, hm? The smell gets into the stock.',
+    'Pleasure doing business! If you die, do it far from the shop, hm? The smell gets into the stock.',
   ],
   sale: [
-    'I will take it off your hands. Someone upstairs collects these. Do not ask which direction I mean by upstairs.',
+    'I will take it off your hands. Somebody upstairs collects these. I am not permitted to say which direction I mean by upstairs.',
     'Hmm. Dented. Haunted, possibly. I will price it as vintage.',
   ],
   broke: [
-    'Ah — no, no, your gold is imaginary and my patience is not. Come back richer.',
-    'That costs more than you have. The audience loves an underdog. I do not extend them credit.',
+    'Ah — no, no. Your gold is imaginary and my patience is regulated by contract. Come back richer.',
+    'That costs more than you have. The audience loves an underdog. Borant does not extend them credit.',
   ],
 } as const;
 
-export type SixthSituation = keyof typeof SIXTH_LINES;
+export type BopcaSituation = keyof typeof BOPCA_LINES;
+
+// ----------------------------------------------------------- the after-show
+
+/** Odette's interest picks up every time you kill a boss on camera. */
+export const ODETTE_LINES: string[] = [
+  'Darling, that was television. When you tire of not dying, After Hours has a chair with your name on it. The chair is very comfortable. The questions are not.',
+  'Odette here. I have hosted this show since before your planet had cameras, and that, sweetheart, was a highlight reel all by itself.',
+  'My producers just fell over themselves. Kill another one like that and I will have to invent a new segment for you.',
+];
+
+/**
+ * The System's dispatches about the rest of the season. The Royal Court of
+ * Princess Donut is this season's headline party — the player shares a
+ * broadcast with them, never a floor.
+ */
+export const ELSEWHERE_LINES: string[] = [
+  'Elsewhere on the broadcast: the Royal Court of Princess Donut has destroyed another borough. Insurance does not exist anymore, which is fortunate for everyone involved.',
+  'Season update: the cat is still the favourite. Her human remains barefoot, profane, and statistically unkillable. Viewers are asked to stop mailing him shoes.',
+  'In other news, the Royal Court of Princess Donut has offended a city boss, a talk show host, and an entire mercantile guild. Ratings have never been higher.',
+  'A reminder that you share this season with a show cat whose audience is larger than your species. No pressure.',
+  'Elsewhere in the dungeon: something on the fourth floor exploded. Officially, no comment. Unofficially, it was probably him again.',
+];

@@ -48,9 +48,12 @@ The premise has room the current build doesn't use:
 - **Sponsor contracts with obligations**, not just payouts. Accept the deal and
   you owe a kill quota, or a floor time, or a specific stupid stunt.
 - **A viewer chat feed** in the sidebar, reacting to what you actually did.
-- **A bigger cast.** Bosses, the Announcer and Sixth are recorded; a new
-  character is a data entry, a casting line in the generation script, and one
-  `npm run voices`. Rival crawlers and floor NPCs are the obvious additions.
+- **A bigger cast.** Bosses, Zev, Pergo and Odette are recorded; a new
+  character is a data entry, a casting line, and one `npm run voices`. The
+  obvious additions from canon: a manager NPC for the player's party, Kevin
+  the show host doing floor transitions, and the Desperado Club on floor
+  three and below as a place where the season's other crawlers actually
+  appear.
 - **Higher-grade recordings.** The pipeline is provider-agnostic: the manifest
   of lines is plain JSON, so pointing the generator at a premium TTS (with an
   API key) upgrades the whole cast without touching the game.

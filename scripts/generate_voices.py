@@ -41,8 +41,9 @@ CAST = {
     "boss_fountain":   {"speaker": 36,  "pace": 1.18, "shift": 0.93},  # 95 Hz, surfacing slowly
     "boss_showrunner": {"speaker": 90,  "pace": 1.00, "shift": 1.00},  # 109 Hz, warm mid-low
     "boss_curator":    {"speaker": 68,  "pace": 0.90, "shift": 1.00},  # 237 Hz, light and brisk
-    "sixth":           {"speaker": 54,  "pace": 0.92, "shift": 1.05},  # 249 Hz, reedy and quick
-    "announcer":       {"speaker": 47,  "pace": 0.87, "shift": 1.00},  # 199 Hz, ad-read energy
+    "bopca":           {"speaker": 54,  "pace": 0.92, "shift": 1.05},  # 249 Hz, reedy and quick
+    "zev":             {"speaker": 47,  "pace": 0.87, "shift": 1.00},  # 199 Hz, PR-brief energy
+    "odette":          {"speaker": 20,  "pace": 1.02, "shift": 1.00},  # 231 Hz, unhurried host
 }
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "public", "voices")

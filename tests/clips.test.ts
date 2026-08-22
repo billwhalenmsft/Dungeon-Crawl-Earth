@@ -1,7 +1,12 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { BOSS_DIALOGUE, CHARACTERS, SIXTH_LINES } from '../src/core/data/characters';
+import {
+  BOPCA_LINES,
+  BOSS_DIALOGUE,
+  CHARACTERS,
+  ODETTE_LINES,
+} from '../src/core/data/characters';
 import { SPONSORS } from '../src/core/data/barks';
 import { voiceLineHash } from '../src/core/voicehash';
 
@@ -15,10 +20,11 @@ function allCastLines(): { speaker: string; text: string }[] {
       for (const text of pool) lines.push({ speaker: bossId, text });
     }
   }
-  for (const pool of Object.values(SIXTH_LINES)) {
-    for (const text of pool) lines.push({ speaker: 'sixth', text });
+  for (const pool of Object.values(BOPCA_LINES)) {
+    for (const text of pool as readonly string[]) lines.push({ speaker: 'bopca', text });
   }
-  for (const sponsor of SPONSORS) lines.push({ speaker: 'announcer', text: sponsor.offer });
+  for (const text of ODETTE_LINES) lines.push({ speaker: 'odette', text });
+  for (const sponsor of SPONSORS) lines.push({ speaker: 'zev', text: sponsor.offer });
   for (const character of CHARACTERS) {
     if (character.id !== 'system') lines.push({ speaker: character.id, text: character.sample });
   }

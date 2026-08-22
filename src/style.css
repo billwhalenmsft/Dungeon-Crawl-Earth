@@ -503,6 +503,7 @@ button.big { padding: 12px 26px; font-size: 14px; margin-bottom: 26px; }
 .class-stats em { color: #8f96a4; font-style: normal; }
 
 .footnote { font-size: 11px; color: var(--dim); }
+.footnote.disclaimer { margin-top: 10px; opacity: 0.75; font-style: italic; }
 .seed-note { font-size: 11px; color: var(--dim); margin: 18px 0 24px; }
 .seed-note code { color: var(--accent); }
 

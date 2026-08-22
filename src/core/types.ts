@@ -174,6 +174,8 @@ export interface MonsterDef {
   /** Chance per hit to inflict this status. */
   onHit?: { id: StatusId; duration: number; power: number; chance: number };
   boss?: boolean;
+  /** Canon boss ranking: Neighborhood, Borough, City, Province, Country, Floor. */
+  bossTier?: string;
   /** Flees below this fraction of max HP. */
   fleeAt?: number;
   /** Loot the monster is guaranteed to drop. */

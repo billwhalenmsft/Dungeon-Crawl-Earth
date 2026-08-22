@@ -1,5 +1,11 @@
 import { BOSS_BY_DEPTH, getMonster, monstersForDepth } from '../data/monsters';
-import { BOSS_DIALOGUE, SIXTH_LINES, type SixthSituation } from '../data/characters';
+import {
+  BOPCA_LINES,
+  BOSS_DIALOGUE,
+  ELSEWHERE_LINES,
+  ODETTE_LINES,
+  type BopcaSituation,
+} from '../data/characters';
 import { FINAL_DEPTH, themeFor, type FloorTheme } from '../data/floors';
 import {
   SPECIALIZATION_DEPTH,
@@ -375,7 +381,7 @@ export class Game {
       this.addLog('A safe room. [b] to browse the stock.', 'system');
       if (!this.greetedDepths.has(this.depth)) {
         this.greetedDepths.add(this.depth);
-        this.speakSixth(this.depth >= 5 ? 'deepGreeting' : 'greeting', 'normal');
+        this.speakBopca(this.depth >= 5 ? 'deepGreeting' : 'greeting', 'normal');
       }
     }
   }
@@ -426,7 +432,7 @@ export class Game {
     if ((this.player.cooldowns[skillId] ?? 0) > 0) {
       return fail(`${skill.name} is on cooldown (${this.player.cooldowns[skillId]}).`);
     }
-    if (this.player.mp < skill.mpCost) return fail('Not enough signal.');
+    if (this.player.mp < skill.mpCost) return fail('Not enough mana.');
     if (hasStatus(this.player, 'stunned')) return fail('You are stunned.');
 
     const affected: Actor[] = [];
@@ -645,7 +651,7 @@ export class Game {
       }
       case 'restoreMp': {
         const restored = restoreMp(this.player, effect.amount);
-        this.addLog(`${item.name}: +${restored} signal.`, 'good');
+        this.addLog(`${item.name}: +${restored} mana.`, 'good');
         break;
       }
       case 'cure': {
@@ -742,14 +748,14 @@ export class Game {
     const item = this.shop[index];
     const cost = Math.round(item.value * 1.6);
     if (this.player.gold < cost) {
-      this.speakSixth('broke', 'ambient');
+      this.speakBopca('broke', 'ambient');
       return fail(`Need ${cost} gold.`);
     }
     this.player.gold -= cost;
     this.shop.splice(index, 1);
     this.player.inventory.push(item);
     this.addLog(`Bought ${item.name} for ${cost} gold.`, 'loot');
-    this.speakSixth('purchase', 'ambient');
+    this.speakBopca('purchase', 'ambient');
     this.emit({ type: 'purchase', actor: this.player, item, cost });
     return OK;
   }
@@ -762,7 +768,7 @@ export class Game {
     const value = Math.max(1, Math.round(item.value * 0.45));
     this.player.gold += value;
     this.addLog(`Sold ${item.name} for ${value} gold.`, 'loot');
-    this.speakSixth('sale', 'ambient');
+    this.speakBopca('sale', 'ambient');
     this.emit({ type: 'gold', actor: this.player, amount: value });
     return OK;
   }
@@ -818,6 +824,11 @@ export class Game {
     this.addLog(this.theme.subtitle, 'plain');
     this.addLog(this.theme.intro, 'system', 'critical');
     this.emit({ type: 'descend', depth: this.depth });
+    // Between floors the System files a dispatch about the rest of the season
+    // — this crawl shares a broadcast with the Royal Court, never a floor.
+    if (this.rng.chance(0.6)) {
+      this.addLog(this.rng.pick(ELSEWHERE_LINES), 'system', 'normal');
+    }
     this.checkMeta();
     this.maybeOfferSpecialization();
     return OK;
@@ -986,7 +997,8 @@ export class Game {
 
       const def = getMonster(monster.defId);
       this.addLog('', 'plain');
-      this.addLog(`${monster.name.toUpperCase()}`, 'danger', 'critical');
+      const tier = def?.bossTier ? ` — ${def.bossTier.toUpperCase()}` : '';
+      this.addLog(`${monster.name.toUpperCase()}${tier}`, 'danger', 'critical');
       const taunt = def?.taunt?.[0];
       if (taunt) this.addLog(taunt, 'danger', false);
       // The boss gets its own voice: a first-person line in its own register,
@@ -1154,6 +1166,8 @@ export class Game {
       if (dialogue) {
         this.addLog(this.rng.pick(dialogue.death), 'danger', 'critical', victim.defId);
       }
+      // The after-show notices a boss kill every time.
+      this.addLog(this.rng.pick(ODETTE_LINES), 'sponsor', 'normal', 'odette');
     }
     this.addLog(`The ${victim.name} dies.`, 'good');
     this.emit({ type: 'kill', killer, victim });
@@ -1175,16 +1189,16 @@ export class Game {
     if (def.drop && this.rng.chance(def.drop.chance) && def.drop.boxTier) {
       this.ground.push({
         id: this.ids.next('ground'),
-        item: makeLootBox(this.ids, def.drop.boxTier),
+        item: makeLootBox(this.ids, def.drop.boxTier, victim.boss ? 'boss' : 'adventurer'),
         x: victim.x,
         y: victim.y,
       });
-      this.addLog(`The ${victim.name} drops a ${def.drop.boxTier} loot box.`, 'loot');
+      this.addLog(`The ${victim.name} drops a ${def.drop.boxTier} box.`, 'loot');
     }
 
     if (levelResult.levelsGained > 0) {
       this.addLog(
-        `LEVEL ${this.player.level}. Health and signal restored. ${this.player.unspentPoints} attribute point(s) available.`,
+        `LEVEL ${this.player.level}. Health and mana restored. ${this.player.unspentPoints} attribute point(s) available.`,
         'achievement',
       );
       this.emit({ type: 'levelUp', actor: this.player, level: this.player.level });
@@ -1217,7 +1231,7 @@ export class Game {
     const sponsor = this.showrunner.checkSponsors();
     if (sponsor) {
       this.addLog(`SPONSOR: ${sponsor.name}`, 'sponsor');
-      this.addLog(sponsor.offer, 'sponsor', 'normal', 'announcer');
+      this.addLog(sponsor.offer, 'sponsor', 'normal', 'zev');
       this.emit({ type: 'sponsor', id: sponsor.id, name: sponsor.name, offer: sponsor.offer });
     }
   }
@@ -1240,10 +1254,11 @@ export class Game {
     if (reward.maxMp) {
       this.player.maxMp += reward.maxMp;
       this.player.mp += reward.maxMp;
-      this.addLog(`  +${reward.maxMp} max signal`, 'loot');
+      this.addLog(`  +${reward.maxMp} max mana`, 'loot');
     }
     if (reward.box) {
-      const box = makeLootBox(this.ids, reward.box as BoxTier);
+      // Achievement payouts arrive as Fan Boxes — gifts from the audience.
+      const box = makeLootBox(this.ids, reward.box as BoxTier, 'fan');
       this.player.inventory.push(box);
       this.addLog(`  +${box.name}`, 'loot');
     }
@@ -1255,8 +1270,8 @@ export class Game {
     this.player.mp = Math.min(this.player.mp, stats.maxMp);
   }
 
-  private speakSixth(situation: SixthSituation, narrate: Narration): void {
-    this.addLog(this.rng.pick(SIXTH_LINES[situation]), 'plain', narrate, 'sixth');
+  private speakBopca(situation: BopcaSituation, narrate: Narration): void {
+    this.addLog(this.rng.pick(BOPCA_LINES[situation]), 'plain', narrate, 'bopca');
   }
 
   refreshFov(): void {

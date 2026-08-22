@@ -209,6 +209,7 @@ export const MONSTERS: MonsterDef[] = [
   {
     id: 'boss_fountain',
     name: 'The Fountain',
+    bossTier: 'City Boss',
     glyph: 'F',
     color: '#50d0e0',
     minDepth: 3,
@@ -229,13 +230,14 @@ export const MONSTERS: MonsterDef[] = [
   {
     id: 'boss_gridlock',
     name: 'Gridlock',
+    bossTier: 'Floor Boss',
     glyph: 'G',
     color: '#e0a040',
-    minDepth: 5,
-    maxDepth: 5,
+    minDepth: 4,
+    maxDepth: 4,
     weight: 0,
-    hp: 360,
-    attack: 31,
+    hp: 280,
+    attack: 25,
     defense: 12,
     speed: 100,
     xp: 420,
@@ -244,11 +246,12 @@ export const MONSTERS: MonsterDef[] = [
     boss: true,
     onHit: { id: 'slowed', duration: 5, power: 1, chance: 0.5 },
     drop: { boxTier: 'platinum', chance: 1 },
-    taunt: ['Nine highways of stationary traffic, fused into one very annoyed thing.'],
+    taunt: ['Every train on Earth, tied into one furious knot. It has opinions about your ticket.'],
   },
   {
     id: 'boss_curator',
     name: 'The Curator',
+    bossTier: 'Province Boss',
     glyph: 'C',
     color: '#d0c080',
     minDepth: 7,
@@ -269,6 +272,7 @@ export const MONSTERS: MonsterDef[] = [
   {
     id: 'boss_showrunner',
     name: 'The Showrunner',
+    bossTier: 'Floor Boss',
     glyph: 'S',
     color: '#ff5f7f',
     minDepth: 9,
@@ -292,7 +296,7 @@ export const MONSTERS: MonsterDef[] = [
 
 export const BOSS_BY_DEPTH: Record<number, string> = {
   3: 'boss_fountain',
-  5: 'boss_gridlock',
+  4: 'boss_gridlock',
   7: 'boss_curator',
   9: 'boss_showrunner',
 };

@@ -1,13 +1,22 @@
 # Dungeon Crawler Earth
 
-Every building on the planet came down at once. What's underneath is a dungeon,
-the dungeon is being broadcast to an audience you will never see, and you are
-the entertainment.
+> **An unofficial, non-commercial fan game** set in the world of Matt
+> Dinniman's *Dungeon Crawler Carl*. Not affiliated with, endorsed by, or
+> connected to the author, his publishers, or the audiobook's producers.
+> Character roles, floor names and world structure follow the books; **every
+> line of text in this game is original** — nothing is copied from the books,
+> the audiobooks, or the wikis. If the rightsholder objects to this project's
+> existence, it comes down, no questions.
 
-A turn-based roguelike, inspired by the *Dungeon Crawler Carl* books, where the
-point isn't just to survive nine floors — it's to be worth watching while you do
-it. **The System narrates your run out loud.** Runs in the browser. No install,
-no account, no server.
+The World Dungeon has opened. The Borant Corporation is broadcasting
+*Dungeon Crawler World: Earth* to a galaxy of paying viewers, the season's
+headline act is a show cat, and you — a crawler nobody has heard of yet — are
+somewhere in the same broadcast trying to be worth the airtime.
+
+A turn-based roguelike where the point isn't just to survive nine floors —
+it's to be entertaining while you do it. **The System AI narrates your run out
+loud, and the cast answers back.** Runs in the browser. No install, no
+account, no server.
 
 ![The class selection ceremony](docs/screenshot-ceremony.png)
 
@@ -23,6 +32,29 @@ Or build a static bundle you can host anywhere:
 ```bash
 npm run build && npm run preview
 ```
+
+## You are the crawler
+
+You play your own crawler, not Carl — the same structure as every good
+licensed game: canon world, your story. The Royal Court of Princess Donut is
+tearing up this same season a few boroughs over; the System files dispatches
+about them between floors, and you share their sponsors, their audience and
+their odds.
+
+The nine floors follow the books: the tutorial floors, **The Over City**,
+**The Iron Tangle**, **The Bubbles**, **The Hunting Grounds**, the seventh
+floor (which canonically no crawler has properly explored — so what's down
+there is this game's own invention, and the System admits it), **The Ghosts of
+Earth**, and **Faction Wars**. Bosses carry canon ranks — Neighborhood up
+through Floor Boss. Loot arrives as **Adventurer, Boss, Fan and Benefactor
+Boxes** in tiers from Bronze to Celestial. Class selection is forced when you
+clear the second floor, exactly where the books put it.
+
+The cast: **the System AI** narrates; **Zev** from Borant's Communications
+Department reads the sponsor spots; a bopca (ours is named **Pergo**) staffs
+your safe rooms; **Odette** wants you on *After Hours* every time a boss dies
+on camera. The four floor bosses are this game's own, seated in canon floors
+with canon ranks.
 
 ## The System talks
 
@@ -194,9 +226,15 @@ simulation, and `window.dce.refresh()` re-renders after you poke at it.
 
 ## Notes
 
-All content here is original. The books are the inspiration for the *premise* —
-televised dungeon, sardonic AI, loot boxes, achievements as spectacle — but every
-floor, monster, item, class and line of narration was written for this project.
+This is a fan project. World structure, floor names, character roles, box
+types and boss ranks follow the *Dungeon Crawler Carl* books (fact-checked
+against the fan wikis); all dialogue, narration, items, monsters, classes and
+code are original to this repository. The audiobook narrator's performances
+are not reproduced or imitated — the game's recorded voices are original
+castings from openly licensed voice models (LibriTTS-R, CC BY 4.0).
+
+Keep it non-commercial. Selling or widely distributing this would require a
+license from the rightsholder.
 
 Nothing is saved except the run you're on, in `localStorage`. Die and it's gone.
 Audio preferences persist separately, so your chosen voice survives a death.

@@ -8,7 +8,12 @@
  * its lines are templated with run state (names, numbers, floors), and it is
  * an AI in the fiction, so the browser's synthetic voice IS its character.
  */
-import { BOSS_DIALOGUE, CHARACTERS, SIXTH_LINES } from '../src/core/data/characters';
+import {
+  BOPCA_LINES,
+  BOSS_DIALOGUE,
+  CHARACTERS,
+  ODETTE_LINES,
+} from '../src/core/data/characters';
 import { SPONSORS } from '../src/core/data/barks';
 import { voiceLineHash } from '../src/core/voicehash';
 
@@ -34,12 +39,14 @@ for (const [bossId, dialogue] of Object.entries(BOSS_DIALOGUE)) {
   }
 }
 
-for (const pool of Object.values(SIXTH_LINES)) {
-  for (const text of pool) add('sixth', text);
+for (const pool of Object.values(BOPCA_LINES)) {
+  for (const text of pool) add('bopca', text);
 }
 
+for (const text of ODETTE_LINES) add('odette', text);
+
 for (const sponsor of SPONSORS) {
-  add('announcer', sponsor.offer);
+  add('zev', sponsor.offer);
 }
 
 // Audition lines for every cast member with a recorded voice.

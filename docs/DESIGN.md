@@ -272,12 +272,23 @@ powerful is not worth stopping the game for. So monster scaling, floor density
 and the three back-half bosses were all raised to meet a specialised crawler
 instead.
 
-## Content
+## Content and canon
 
-All original. The books supply the *premise* — televised dungeon, sardonic AI
-narrator, loot boxes, achievements as spectacle, a countdown that doesn't care.
-Every floor, monster, item, class, achievement and line of narration in this repo
-was written for it.
+This became an explicit (unofficial, non-commercial) fan game at the owner's
+request. The split we hold: **facts from canon, words from us.** Floor names
+and themes, the Borant Corporation, boss ranks, box types, bopca shopkeepers,
+Zev's and Odette's roles, and the timing of class selection all follow the
+books, verified against the fan wikis. Every actual sentence — dialogue,
+narration, item text — is written for this project; nothing is copied from
+the books, the audiobooks, or wiki prose.
+
+The player is deliberately *not* Carl. Canon world, original crawler — the
+Royal Court of Princess Donut exists in the season's broadcast dispatches,
+never on the player's floor, so the game stays out of the books' own story.
+
+Floor seven is a gift: canon says no crawler ever properly explored it, so
+that floor's content (and its boss, the Curator) is our invention with a
+lampshade on it.
 
 Content lives in `src/core/data/` as plain data. Adding a monster is an entry in
 `monsters.ts`; adding a skill is an entry in `skills.ts` that `applySkill`

@@ -42,7 +42,7 @@ function modLine(item: Item): string {
   if (m.attack) parts.push(`${m.attack > 0 ? '+' : ''}${m.attack} ATK`);
   if (m.defense) parts.push(`${m.defense > 0 ? '+' : ''}${m.defense} DEF`);
   if (m.maxHp) parts.push(`${m.maxHp > 0 ? '+' : ''}${m.maxHp} HP`);
-  if (m.maxMp) parts.push(`${m.maxMp > 0 ? '+' : ''}${m.maxMp} SIG`);
+  if (m.maxMp) parts.push(`${m.maxMp > 0 ? '+' : ''}${m.maxMp} MANA`);
   if (m.speed) parts.push(`${m.speed > 0 ? '+' : ''}${m.speed} SPD`);
   if (m.crit) parts.push(`+${Math.round(m.crit * 100)}% crit`);
   if (m.dodge) parts.push(`+${Math.round(m.dodge * 100)}% dodge`);
@@ -58,7 +58,7 @@ function describeEffect(item: Item): string {
     case 'heal':
       return `Restores ${item.effect.amount} health.`;
     case 'restoreMp':
-      return `Restores ${item.effect.amount} signal.`;
+      return `Restores ${item.effect.amount} mana.`;
     case 'cure':
       return 'Clears all harmful conditions.';
     case 'buff':
@@ -151,7 +151,7 @@ export function renderCharacter(game: Game, host: HTMLElement): void {
     ${spec ? '' : '<p class="panel-note dim">Class selection happens on floor three.</p>'}
     <div class="stat-grid">
       <div><label>Health</label><span>${Math.ceil(player.hp)} / ${stats.maxHp}</span></div>
-      <div><label>Signal</label><span>${Math.floor(player.mp)} / ${stats.maxMp}</span></div>
+      <div><label>Mana</label><span>${Math.floor(player.mp)} / ${stats.maxMp}</span></div>
       <div><label>Attack</label><span>${stats.attack}</span></div>
       <div><label>Defense</label><span>${stats.defense}</span></div>
       <div><label>Speed</label><span>${stats.speed}</span></div>
@@ -180,7 +180,7 @@ export function renderSkills(game: Game, host: HTMLElement): void {
           <span class="skill-body">
             <span class="skill-title">${skill.name}</span>
             <span class="skill-desc">${skill.description}</span>
-            <span class="skill-meta">${skill.mpCost} signal · ${skill.cooldown} turn cooldown · ${skill.targeting}${skill.range ? ` (range ${skill.range})` : ''}${cooldown > 0 ? ` · READY IN ${cooldown}` : ''}</span>
+            <span class="skill-meta">${skill.mpCost} mana · ${skill.cooldown} turn cooldown · ${skill.targeting}${skill.range ? ` (range ${skill.range})` : ''}${cooldown > 0 ? ` · READY IN ${cooldown}` : ''}</span>
           </span>
         </div>`;
     })

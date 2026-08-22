@@ -1,3 +1,12 @@
+/**
+ * The first nine floors of the World Dungeon, as broadcast on Dungeon Crawler
+ * World: Earth.
+ *
+ * Floor names and structure follow the source books; every line of text here
+ * is original to this fan game. Floor seven is canonically bypassed and never
+ * properly explored, so its content is this game's own invention — which the
+ * System is happy to admit.
+ */
 export interface FloorTheme {
   depth: number;
   name: string;
@@ -15,17 +24,13 @@ export interface FloorTheme {
   floorColor: string;
 }
 
-/**
- * Nine floors is the shipped vertical slice. `themeFor` extrapolates past the
- * end so the sim never runs out of dungeon if you keep descending.
- */
 export const FLOOR_THEMES: FloorTheme[] = [
   {
     depth: 1,
-    name: 'The Basement',
-    subtitle: 'Everything below your city, hollowed out overnight.',
+    name: 'The First Floor',
+    subtitle: 'Everything that was under your city, and quite a lot that was not.',
     intro:
-      'Welcome, crawler. Nine billion of you started. The floor above you no longer exists. Please try to be entertaining.',
+      'Welcome to Dungeon Crawler World: Earth. The surface has been reclaimed. The Borant Corporation thanks you for your participation, which was mandatory. Please try to be entertaining.',
     collapseTurns: 480,
     monsterDepth: 1,
     safeRoom: true,
@@ -36,10 +41,10 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 2,
-    name: 'The Parking Structure',
-    subtitle: 'Level P2. The signage insists there are forty more.',
+    name: 'The Second Floor',
+    subtitle: 'Denser, meaner, and already better lit than your old apartment.',
     intro:
-      'Floor two. Sponsors are watching now, which means the management has stopped pretending this is survivable.',
+      'The second floor. The mobs are stronger and the tutorial is over. At the bottom of this floor you will be choosing what you are for the rest of the crawl, so do try to arrive with a functioning head.',
     collapseTurns: 455,
     monsterDepth: 2,
     safeRoom: false,
@@ -50,10 +55,10 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 3,
-    name: 'The Drowned Mall',
-    subtitle: 'The fountain is still running. Nobody knows what into.',
+    name: 'The Over City',
+    subtitle: 'A whole ruined city, with landlords.',
     intro:
-      'Floor three. Retail. Statistically the most popular floor with viewers, and the least popular with crawlers.',
+      'The Over City. Settlements, quests, politics, and several things wearing the word "mayor" like a costume. The Desperado Club is down here somewhere. You are not on the list.',
     collapseTurns: 430,
     monsterDepth: 3,
     safeRoom: true,
@@ -64,38 +69,38 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 4,
-    name: 'The Server Farm',
-    subtitle: 'Something is still being computed down here.',
+    name: 'The Iron Tangle',
+    subtitle: 'Every train on Earth, tied into a knot.',
     intro:
-      'Floor four. Please do not interact with the racks. Please do not listen to the racks. Please do not agree to anything the racks propose.',
+      'The Iron Tangle. Hundreds of kilometres of track, none of it going where it says. The trains run on time. That is a threat.',
     collapseTurns: 410,
     monsterDepth: 4,
     safeRoom: false,
-    bossRoom: false,
+    bossRoom: true,
     clutter: 0.2,
     wallColor: '#3a3550',
     floorColor: '#1b1826',
   },
   {
     depth: 5,
-    name: 'The Interchange',
-    subtitle: 'Nine highways. None of them leave.',
+    name: 'The Bubbles',
+    subtitle: 'Little worlds in little jars, each one somebody’s bad idea.',
     intro:
-      'Floor five. Congratulations, you have outlived ninety-four percent of your species. The remaining six percent are also on this floor.',
+      'The fifth floor. Self-contained worlds, each with its own physics, rulers, and opinion of you. Management denies that any of them are haunted. Management is lying about at least one.',
     collapseTurns: 390,
     monsterDepth: 5,
     safeRoom: true,
-    bossRoom: true,
+    bossRoom: false,
     clutter: 0.35,
     wallColor: '#4a3a35',
     floorColor: '#241a17',
   },
   {
     depth: 6,
-    name: 'The Aquarium',
-    subtitle: 'The exhibits have been rearranged. So has the concept of exhibit.',
+    name: 'The Hunting Grounds',
+    subtitle: 'The jungle took the city back. Then the tourists arrived.',
     intro:
-      'Floor six. Feeding time was three hours ago and management skipped it deliberately. For pacing.',
+      'The Hunting Grounds. Wealthy off-worlders have paid handsomely to be down here with you, and they are not here for the scenery. You are the scenery.',
     collapseTurns: 375,
     monsterDepth: 6,
     safeRoom: false,
@@ -106,10 +111,10 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 7,
-    name: 'The Museum of You',
-    subtitle: 'Every exhibit is a thing you personally lost.',
+    name: 'The Seventh Floor',
+    subtitle: 'No previous crawler has properly seen this floor. Lucky you.',
     intro:
-      'Floor seven. The curators have prepared a retrospective. Viewers find this floor emotionally devastating, which is the point.',
+      'The seventh floor. Off the record: nobody ever explores this one, so production got creative. The exhibits are things you personally lost. We are as curious as you are.',
     collapseTurns: 360,
     monsterDepth: 7,
     safeRoom: true,
@@ -120,10 +125,10 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 8,
-    name: 'The Broadcast Floor',
-    subtitle: 'You are extremely close to the cameras now.',
+    name: 'The Ghosts of Earth',
+    subtitle: 'They rebuilt your world to scale. Then they haunted it.',
     intro:
-      'Floor eight. You are inside the production. Try not to look directly at the equipment; it looks back and it takes notes.',
+      'The Ghosts of Earth. Faithful recreations of the world you lost, staffed by things that remember it better than you do. Viewers find this floor devastating. That is the point of it.',
     collapseTurns: 345,
     monsterDepth: 8,
     safeRoom: false,
@@ -134,10 +139,10 @@ export const FLOOR_THEMES: FloorTheme[] = [
   },
   {
     depth: 9,
-    name: 'The Green Room',
-    subtitle: 'Where the show decides what happens to you next.',
+    name: 'Faction Wars',
+    subtitle: 'Everyone who is anyone in the galaxy has an army here.',
     intro:
-      'Floor nine. Something down here has been given your file, your ratings, and a budget. Good luck, crawler. Genuinely.',
+      'The ninth floor. Faction Wars. The syndicates have brought armies, the armies have brought sponsors, and somewhere in the middle of all of it is you. Good luck, crawler. Genuinely.',
     collapseTurns: 330,
     monsterDepth: 9,
     safeRoom: true,
@@ -157,9 +162,9 @@ export function themeFor(depth: number): FloorTheme {
   return {
     ...last,
     depth,
-    name: `Sub-Basement ${depth}`,
-    subtitle: 'Unscripted. The show is improvising.',
-    intro: `Floor ${depth}. This floor was not in the production schedule. Nobody is prepared, including us.`,
+    name: `Floor ${depth}`,
+    subtitle: 'Beyond the season plan. The show is improvising.',
+    intro: `Floor ${depth}. This deep, even production is guessing. Nobody is prepared, including us.`,
     collapseTurns: Math.max(240, last.collapseTurns - (depth - last.depth) * 12),
     monsterDepth: depth,
     bossRoom: depth % 3 === 0,

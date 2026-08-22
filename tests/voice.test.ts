@@ -143,7 +143,7 @@ describe('the narrator', () => {
     const n = await freshNarrator();
     n.say('You lost 12 HP and 3 MP and gained XP');
     await flush();
-    expect(spoken[0].text).toBe('You lost 12 health and 3 signal and gained experience');
+    expect(spoken[0].text).toBe('You lost 12 health and 3 mana and gained experience');
   });
 
   it('says nothing when disabled, but still fires its callback', async () => {

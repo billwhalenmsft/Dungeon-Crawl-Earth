@@ -100,11 +100,14 @@ describe('what the System says out loud', () => {
     game.player.y = boss!.y - 1;
     game.playerWait();
 
-    const announcements = game.log.filter((e) => e.text === boss!.name.toUpperCase());
+    // The announcement carries the canon boss tier: "THE FOUNTAIN — CITY BOSS".
+    const isAnnouncement = (t: string): boolean => t.startsWith(boss!.name.toUpperCase());
+    const announcements = game.log.filter((e) => isAnnouncement(e.text));
     expect(announcements).toHaveLength(1);
     expect(announcements[0].narrate).toBe('critical');
+    expect(announcements[0].text).toContain('BOSS');
 
     for (let i = 0; i < 5 && !game.over; i++) game.playerWait();
-    expect(game.log.filter((e) => e.text === boss!.name.toUpperCase())).toHaveLength(1);
+    expect(game.log.filter((e) => isAnnouncement(e.text))).toHaveLength(1);
   });
 });

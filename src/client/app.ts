@@ -119,8 +119,9 @@ export class App {
       <div class="title-wrap">
         <h1 class="title">DUNGEON CRAWLER <span>EARTH</span></h1>
         <p class="tagline">
-          Every building on the planet came down at once. What is underneath is on television,
-          it is scored for an audience you cannot see, and you are the entertainment.
+          The World Dungeon has opened and the Borant Corporation is broadcasting every minute
+          of it. Somewhere on this season a cat is outdrawing your whole species.
+          You are the entertainment. Try to be worth the airtime.
         </p>
         ${canContinue ? `<button id="continue-btn" class="ghost big">Continue your run</button>` : ''}
         <div class="setup">
@@ -131,7 +132,12 @@ export class App {
         <p class="voice-note" id="voice-note"></p>
         <p class="footnote">
           Turn-based. Nine floors. The System narrates aloud — headphones recommended.
-          Press <kbd>?</kbd> in game for controls, or <kbd>🔊</kbd> to change the voice.
+          Press <kbd>?</kbd> in game for controls, or <kbd>m</kbd> to change the voice.
+        </p>
+        <p class="footnote disclaimer">
+          An unofficial, non-commercial fan game set in the world of Matt Dinniman's
+          <em>Dungeon Crawler Carl</em>. Not affiliated with or endorsed by the author or his
+          publishers. All game text is original.
         </p>
       </div>`;
 
@@ -524,7 +530,7 @@ export class App {
       return;
     }
     if (game.player.mp < skill.mpCost) {
-      game.addLog(`Not enough signal for ${skill.name}.`, 'bad');
+      game.addLog(`Not enough mana for ${skill.name}.`, 'bad');
       this.sync();
       return;
     }
