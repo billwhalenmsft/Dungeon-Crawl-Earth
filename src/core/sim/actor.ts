@@ -70,7 +70,7 @@ export function createMonster(
   // Monsters scale within their depth band so a floor-1 rat on floor 3 is not
   // free XP, without needing a separate entry per floor.
   const overDepth = Math.max(0, depth - def.minDepth);
-  const scale = 1 + overDepth * 0.11;
+  const scale = 1 + overDepth * 0.20;
   const maxHp = Math.round(def.hp * scale);
 
   return {

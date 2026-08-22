@@ -223,6 +223,8 @@ export interface Actor {
   drop?: MonsterDef['drop'];
   /** Attribute points banked from levelling, spent by the player. */
   unspentPoints?: number;
+  /** Floor-three class selection, once the System has made it official. */
+  specialization?: string;
 }
 
 export interface GroundItem {
@@ -242,9 +244,24 @@ export type LogTone =
   | 'danger'
   | 'sponsor';
 
+/**
+ * Whether a log line is the System *speaking* and how urgently.
+ *
+ * The distinction matters because the log carries two different things: the
+ * narrator's voice ("Floor three. Retail.") and interface hints ("Stairs down.
+ * [>] to descend."). Only the former should ever be read aloud, and that is a
+ * question about the fiction, so the sim answers it rather than the client
+ * guessing from wording.
+ *
+ * 'ambient' lines are dropped if the narrator is already busy, 'normal' lines
+ * queue, and 'critical' lines interrupt.
+ */
+export type Narration = false | 'ambient' | 'normal' | 'critical';
+
 export interface LogEntry {
   id: number;
   text: string;
   tone: LogTone;
   turn: number;
+  narrate: Narration;
 }

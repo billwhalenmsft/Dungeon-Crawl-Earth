@@ -3,11 +3,17 @@
 What exists today is a complete, winnable single-player game. This is the honest
 order to build the rest in, and why.
 
-## Now: v0.1 (shipped)
+## Now: v0.2 (shipped)
 
-Nine floors, four classes, four bosses, loot boxes with affixes, achievements,
-sponsors, the audience economy, the collapse timer, safe-room trading, save and
-resume. 62 tests, a balance probe, a browser smoke test.
+Nine floors, four classes opening into eight designations, four bosses, loot
+boxes with affixes, achievements, sponsors, the audience economy, the collapse
+timer, safe-room trading, save and resume.
+
+**Spoken narration** through the browser's speech engine, **synthesised sound
+and per-floor ambience** with no audio files, and **two class ceremonies** — a
+provisional assignment at the start and a permanent one on floor three.
+
+92 tests, a balance probe, a browser smoke test.
 
 ## Next: depth before breadth
 
@@ -15,10 +21,17 @@ The fastest way to make this feel bigger is more *content*, not more *systems* �
 the data-driven layout means it's cheap:
 
 - **More floors and a real ending.** Floor nine currently ends the run; the Green
-  Room deserves an actual finale rather than a stairwell.
+  Room deserves an actual finale rather than a stairwell — and now that
+  cinematics exist, it can have one.
+- **More ceremonies.** The component is data-driven and reusable. A floor-six
+  prestige choice, or a sponsor negotiation you can actually refuse, are both
+  config objects rather than new screens.
 - **Elite and named monsters.** A prefix/suffix system for monsters mirroring the
   item affixes — a Sponsored Concrete Hound with a viewer bonus attached.
-- **Pets and summons.** The Feral Handler's fantasy is only half-implemented.
+- **Pets and summons.** The Feral Handler's fantasy is still only half
+  implemented — its designations lean on speed and control instead. Ally actors
+  need a monster-targeting distance field, which is a genuine piece of work
+  rather than a data entry.
 - **Consumable crafting** at safe rooms, so gold has a second sink.
 - **A run history screen** — seeds, deaths, best floors — since runs are already
   fully reproducible from a seed.
@@ -30,6 +43,12 @@ The premise has room the current build doesn't use:
 - **Sponsor contracts with obligations**, not just payouts. Accept the deal and
   you owe a kill quota, or a floor time, or a specific stupid stunt.
 - **A viewer chat feed** in the sidebar, reacting to what you actually did.
+- **Distinct voices.** The sponsor spots already read at a different pitch and
+  rate; giving bosses and rival crawlers their own voice profiles is cheap now
+  that the narrator takes a profile per line.
+- **Reactive narration.** The System currently draws barks from pools. Feeding
+  it more run state — your build, your worst moment, what you keep failing at —
+  would let it be pointed rather than generic.
 - **Rival crawlers** appearing as NPCs on your floor — competing for the same
   loot boxes, sometimes hostile, sometimes not.
 - **Directed events**: the show cutting to your floor, doubling viewer gain and
@@ -66,6 +85,11 @@ seed, and serializes to plain JSON, so it runs unchanged under Node. The path:
 tension in this premise comes from the floor timer and forced descent. An open
 world removes both. The dungeon should feel like it's pushing you down, not
 inviting you to wander.
+
+**Recorded voice acting.** It would sound better than speech synthesis, and it
+would also mean shipping audio for every line, re-recording on every text change,
+and no narration at all for anything procedural. The current approach reads
+whatever the System says, including lines written five minutes ago.
 
 **3D or sprite art.** Glyph rendering is what keeps content authorable in data
 files. Losing that trades the game's main strength — cheap, fast content — for a

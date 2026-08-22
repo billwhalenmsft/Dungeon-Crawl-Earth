@@ -3,10 +3,10 @@ import { BARKS, SPONSORS, type SponsorDef } from '../data/barks';
 import { getSkill } from '../data/skills';
 import type { GameEvent } from '../events';
 import type { RNG } from '../rng';
-import type { LogTone } from '../types';
+import type { LogTone, Narration } from '../types';
 
 export interface ShowrunnerHooks {
-  log: (text: string, tone: LogTone) => void;
+  log: (text: string, tone: LogTone, narrate: Narration) => void;
   /** Grant an achievement/sponsor reward. Implemented by Game. */
   grant: (reward: {
     gold?: number;
@@ -60,7 +60,8 @@ export class Showrunner {
     const scaled = delta > 0 ? Math.round(delta * (1 + this.charisma * 0.06)) : delta;
     this.viewers = Math.max(0, this.viewers + scaled);
     if (reason && scaled >= 5000) {
-      this.hooks.log(`${formatViewers(scaled)} new viewers — ${reason}`, 'system');
+      // A viewer-count readout is a scoreboard update, not the System talking.
+      this.hooks.log(`${formatViewers(scaled)} new viewers — ${reason}`, 'system', false);
     }
   }
 
@@ -231,7 +232,9 @@ export class Showrunner {
       text = text.replaceAll(`{${token}}`, value);
     }
     this.lastBark = this.turn;
-    this.hooks.log(text, 'system');
+    // Forced barks are set pieces and interrupt; the rest is colour that can be
+    // dropped if the narrator is mid-sentence.
+    this.hooks.log(text, 'system', force ? 'normal' : 'ambient');
   }
 
   serialize() {

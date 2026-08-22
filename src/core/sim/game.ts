@@ -1,5 +1,10 @@
 import { BOSS_BY_DEPTH, getMonster, monstersForDepth } from '../data/monsters';
 import { FINAL_DEPTH, themeFor, type FloorTheme } from '../data/floors';
+import {
+  SPECIALIZATION_DEPTH,
+  getSpecialization,
+  specializationsFor,
+} from '../data/specializations';
 import { getSkill } from '../data/skills';
 import { EventBus, type GameEvent } from '../events';
 import { IdGen } from '../ids';
@@ -18,6 +23,7 @@ import type {
   LogTone,
   Point,
   Attribute,
+  Narration,
 } from '../types';
 import { decide } from './ai';
 import { createMonster, createPlayer, gainXp } from './actor';
@@ -42,6 +48,7 @@ export interface ActionResult {
 
 const OK: ActionResult = { ok: true };
 const fail = (reason: string): ActionResult => ({ ok: false, reason });
+const CEREMONY = fail('The System is waiting for your answer.');
 
 /** How many turns before collapse the System starts warning you. */
 const COLLAPSE_WARNING = 120;
@@ -77,6 +84,16 @@ export class Game {
 
   over = false;
   victory = false;
+  /** Bosses already announced, so the reveal only lands once per boss. */
+  private announcedBosses = new Set<string>();
+
+  /**
+   * Specialisation ids on offer, or null when there is no pending choice.
+   * While this is set the run is genuinely paused: player actions are refused
+   * until `chooseSpecialization` resolves it, so the ceremony is a gate rather
+   * than a dismissable popup.
+   */
+  pendingSpecialization: string[] | null = null;
 
   log: LogEntry[] = [];
   private logCounter = 0;
@@ -93,7 +110,7 @@ export class Game {
     // stream's position is restored from a save, but a fork's is not, and a
     // diverging Showrunner changes loot luck and viewer gain.
     this.showrunner = new Showrunner(new RNG((this.seedValue ^ 0x5f3759df) >>> 0), {
-      log: (text, tone) => this.addLog(text, tone),
+      log: (text, tone, narrate) => this.addLog(text, tone, narrate),
       grant: (reward) => this.grantReward(reward),
     });
 
@@ -103,10 +120,11 @@ export class Game {
   /** Build floor 1 and the player. Call once after construction. */
   start(): void {
     this.buildFloor(1);
-    this.addLog(this.theme.intro, 'system');
+    this.addLog(this.theme.intro, 'system', 'critical');
     this.addLog(
       `${this.player.name}, floor 1: ${this.theme.name}. Find the stairs. Do not stop moving.`,
       'system',
+      'normal',
     );
     this.refreshFov();
     this.showrunner.setCharisma(derive(this.player).attrs.cha);
@@ -206,7 +224,7 @@ export class Game {
     // --- Regular monsters. Density rises with depth but is capped so a floor
     // stays navigable rather than becoming a wall of bodies. ---
     const pool = monstersForDepth(this.theme.monsterDepth);
-    const count = Math.min(32, 8 + Math.floor(this.depth * 2.6) + rng.int(4));
+    const count = Math.min(36, 8 + Math.floor(this.depth * 3.2) + rng.int(4));
     if (pool.length > 0) {
       for (let i = 0; i < count; i++) {
         const spot = pickSpot();
@@ -277,13 +295,29 @@ export class Game {
 
   // ---------------------------------------------------------------- logging
 
-  addLog(text: string, tone: LogTone = 'plain'): void {
-    this.log.push({ id: this.logCounter++, text, tone, turn: this.turn });
+  addLog(text: string, tone: LogTone = 'plain', narrate: Narration = false): void {
+    this.log.push({ id: this.logCounter++, text, tone, turn: this.turn, narrate });
     // Bound the log so a long run cannot grow memory without limit.
     if (this.log.length > 400) this.log.splice(0, this.log.length - 400);
   }
 
+  /** Events that mean the run is actually going somewhere. */
+  private static readonly EVENTFUL = new Set<GameEvent['type']>([
+    'attack',
+    'kill',
+    'pickup',
+    'boxOpened',
+    'descend',
+    'levelUp',
+    'damage',
+    'purchase',
+  ]);
+
   private emit(event: GameEvent): void {
+    // "Idle" means nothing interesting is happening, not that no key was
+    // pressed — walking down an empty corridor for thirty turns is exactly the
+    // situation the System is supposed to comment on.
+    if (Game.EVENTFUL.has(event.type)) this.turnsIdle = 0;
     this.bus.emit(event);
   }
 
@@ -292,6 +326,7 @@ export class Game {
   /** Move, or attack whatever is in the way. */
   playerMove(dx: number, dy: number): ActionResult {
     if (this.over) return fail('The run is over.');
+    if (this.pendingSpecialization) return CEREMONY;
     if (hasStatus(this.player, 'stunned')) {
       this.addLog('You are stunned and cannot move.', 'bad');
       this.endPlayerTurn();
@@ -359,6 +394,7 @@ export class Game {
 
   playerWait(): ActionResult {
     if (this.over) return fail('The run is over.');
+    if (this.pendingSpecialization) return CEREMONY;
     this.endPlayerTurn();
     return OK;
   }
@@ -369,6 +405,7 @@ export class Game {
    */
   useSkill(skillId: string, target?: Point): ActionResult {
     if (this.over) return fail('The run is over.');
+    if (this.pendingSpecialization) return CEREMONY;
     const skill = getSkill(skillId);
     if (!skill) return fail('Unknown skill.');
     if (!this.player.skills.includes(skillId)) return fail('You do not know that.');
@@ -384,7 +421,11 @@ export class Game {
     switch (skill.targeting) {
       case 'self': {
         if (skill.power) {
-          const healed = healActor(this.player, Math.round(20 + derive(this.player).maxHp * 0.22));
+          // `power` scales the heal, as it does for every other targeting mode.
+          // It was previously read as a boolean here, which silently made a
+          // signature heal identical to the level-one one.
+          const base = 20 + derive(this.player).maxHp * 0.22;
+          const healed = healActor(this.player, Math.round(base * skill.power));
           this.addLog(`${skill.name}: you patch yourself up for ${healed}.`, 'good');
           this.emit({ type: 'heal', target: this.player, amount: healed });
         }
@@ -503,6 +544,7 @@ export class Game {
   // ---------------------------------------------------------------- items
 
   pickUp(): ActionResult {
+    if (this.pendingSpecialization) return CEREMONY;
     const here = this.groundAt(this.player.x, this.player.y);
     if (here.length === 0) return fail('Nothing here.');
     for (const entry of here) {
@@ -565,6 +607,7 @@ export class Game {
   }
 
   useItem(itemId: string): ActionResult {
+    if (this.pendingSpecialization) return CEREMONY;
     const index = this.player.inventory.findIndex((i) => i.id === itemId);
     if (index < 0) return fail('Not carrying that.');
     const item = this.player.inventory[index];
@@ -718,6 +761,7 @@ export class Game {
   // ---------------------------------------------------------------- descent
 
   descend(): ActionResult {
+    if (this.pendingSpecialization) return CEREMONY;
     if (!this.onStairs) return fail('No stairs here.');
     const turnsTaken = this.theme.collapseTurns - this.collapseTimer;
     this.emit({ type: 'floorCleared', depth: this.depth, turnsTaken });
@@ -737,7 +781,9 @@ export class Game {
       this.emit({ type: 'levelUp', actor: this.player, level: this.player.level });
       for (const skillId of levels.newSkills) {
         const skill = getSkill(skillId);
-        if (skill) this.addLog(`New skill: ${skill.name} — ${skill.description}`, 'achievement');
+        if (skill) {
+          this.addLog(`New skill unlocked. ${skill.name}. ${skill.description}`, 'achievement', 'normal');
+        }
       }
     }
 
@@ -751,8 +797,63 @@ export class Game {
     this.addLog('', 'plain');
     this.addLog(`— FLOOR ${this.depth}: ${this.theme.name.toUpperCase()} —`, 'system');
     this.addLog(this.theme.subtitle, 'plain');
-    this.addLog(this.theme.intro, 'system');
+    this.addLog(this.theme.intro, 'system', 'critical');
     this.emit({ type: 'descend', depth: this.depth });
+    this.checkMeta();
+    this.maybeOfferSpecialization();
+    return OK;
+  }
+
+  /**
+   * The floor-three interruption. Offered once, and only once the player has
+   * actually arrived — the System does not plan ahead, it reacts to footage.
+   */
+  private maybeOfferSpecialization(): void {
+    if (this.player.specialization) return;
+    if (this.depth < SPECIALIZATION_DEPTH) return;
+    const options = specializationsFor(this.player.defId);
+    if (options.length === 0) return;
+
+    this.pendingSpecialization = options.map((o) => o.id);
+    this.addLog('', 'plain');
+    this.addLog('— PROVISIONAL CLASS REVIEW —', 'achievement');
+    this.addLog(
+      `${this.player.name}. You have survived long enough to be worth categorising. Production has prepared two designations. Choose one. This is permanent, and we will not be discussing it again.`,
+      'system',
+      'critical',
+    );
+    this.emit({ type: 'specializationOffered', options: this.pendingSpecialization });
+  }
+
+  /** Resolve the ceremony. Rejected unless the id is one of the offered pair. */
+  chooseSpecialization(id: string): ActionResult {
+    if (!this.pendingSpecialization) return fail('There is nothing to choose.');
+    if (!this.pendingSpecialization.includes(id)) return fail('That was not on offer.');
+    const spec = getSpecialization(id);
+    if (!spec) return fail('Unknown designation.');
+
+    for (const [attr, value] of Object.entries(spec.attrs)) {
+      if (value) this.player.attrs[attr as Attribute] += value;
+    }
+    this.player.maxHp += spec.hpBonus;
+    this.player.maxMp += spec.mpBonus;
+    this.player.specialization = spec.id;
+    if (!this.player.skills.includes(spec.skillId)) this.player.skills.push(spec.skillId);
+
+    // The ceremony restores you. It is the one moment the show is generous.
+    const stats = derive(this.player);
+    this.player.hp = stats.maxHp;
+    this.player.mp = stats.maxMp;
+    this.showrunner.setCharisma(stats.attrs.cha);
+
+    this.pendingSpecialization = null;
+    this.addLog(`Designation confirmed: ${spec.name}.`, 'achievement', 'critical');
+    const skill = getSkill(spec.skillId);
+    if (skill) {
+      this.addLog(`New skill unlocked. ${skill.name}. ${skill.description}`, 'achievement', 'normal');
+    }
+    this.showrunner.addViewers(60000, `your class reveal`);
+    this.emit({ type: 'specializationChosen', id: spec.id, name: spec.name });
     this.checkMeta();
     return OK;
   }
@@ -765,11 +866,16 @@ export class Game {
       this.addLog(
         'You clear the final floor. The broadcast does not cut away. For the first time, nobody is narrating.',
         'system',
+        'critical',
       );
       this.addLog('RUN COMPLETE.', 'achievement');
     } else {
       this.addLog('', 'plain');
-      this.addLog('You are dead. The feed lingers a moment longer than it needs to.', 'danger');
+      this.addLog(
+        'You are dead. The feed lingers a moment longer than it needs to.',
+        'danger',
+        'critical',
+      );
     }
     this.emit({ type: 'gameOver', victory, depth: this.depth });
   }
@@ -798,6 +904,7 @@ export class Game {
       this.tick();
     }
     this.refreshFov();
+    this.announceBosses();
     this.checkMeta();
   }
 
@@ -846,6 +953,23 @@ export class Game {
     // Sweep the dead so lists stay small over a long run.
     if (this.tickCount % 20 === 0) {
       this.monsters = this.monsters.filter((m) => m.alive);
+    }
+  }
+
+  /** First sight of a boss gets its own beat, with the monster's own taunt. */
+  private announceBosses(): void {
+    for (const monster of this.monsters) {
+      if (!monster.alive || !monster.boss) continue;
+      if (this.announcedBosses.has(monster.id)) continue;
+      if (!this.map.isVisible(monster.x, monster.y)) continue;
+      this.announcedBosses.add(monster.id);
+
+      const def = getMonster(monster.defId);
+      this.addLog('', 'plain');
+      this.addLog(`${monster.name.toUpperCase()}`, 'danger', 'critical');
+      const taunt = def?.taunt?.[0];
+      if (taunt) this.addLog(taunt, 'danger', 'normal');
+      this.emit({ type: 'bossSighted', boss: monster });
     }
   }
 
@@ -947,8 +1071,9 @@ export class Game {
       if (this.collapseTimer === COLLAPSE_WARNING && !this.warned) {
         this.warned = true;
         this.addLog(
-          `FLOOR INTEGRITY WARNING — ${COLLAPSE_WARNING} turns until this floor stops existing.`,
+          `Floor integrity warning. ${COLLAPSE_WARNING} turns until this floor stops existing.`,
           'danger',
+          'critical',
         );
         this.emit({ type: 'collapseWarning', turnsLeft: COLLAPSE_WARNING });
       }
@@ -958,7 +1083,7 @@ export class Game {
     if (!this.collapsing) {
       this.collapsing = true;
       this.collapseElapsed = 0;
-      this.addLog('THE FLOOR IS COMING DOWN. Find the stairs.', 'danger');
+      this.addLog('The floor is coming down. Find the stairs.', 'danger', 'critical');
       this.emit({ type: 'collapse' });
     }
 
@@ -1015,7 +1140,9 @@ export class Game {
       this.emit({ type: 'levelUp', actor: this.player, level: this.player.level });
       for (const skillId of levelResult.newSkills) {
         const skill = getSkill(skillId);
-        if (skill) this.addLog(`New skill: ${skill.name} — ${skill.description}`, 'achievement');
+        if (skill) {
+          this.addLog(`New skill unlocked. ${skill.name}. ${skill.description}`, 'achievement', 'normal');
+        }
       }
     }
   }
@@ -1025,7 +1152,11 @@ export class Game {
   /** Achievements and sponsors, checked after anything that could trigger them. */
   private checkMeta(): void {
     for (const unlocked of this.showrunner.checkAchievements()) {
-      this.addLog(`ACHIEVEMENT: ${unlocked.name} — ${unlocked.description}`, 'achievement');
+      this.addLog(
+        `Achievement unlocked. ${unlocked.name}. ${unlocked.description}`,
+        'achievement',
+        'normal',
+      );
       this.emit({
         type: 'achievement',
         id: unlocked.id,
@@ -1036,7 +1167,7 @@ export class Game {
     const sponsor = this.showrunner.checkSponsors();
     if (sponsor) {
       this.addLog(`SPONSOR: ${sponsor.name}`, 'sponsor');
-      this.addLog(sponsor.offer, 'sponsor');
+      this.addLog(sponsor.offer, 'sponsor', 'normal');
       this.emit({ type: 'sponsor', id: sponsor.id, name: sponsor.name, offer: sponsor.offer });
     }
   }
@@ -1079,8 +1210,4 @@ export class Game {
     computeFov(this.map, this.player.x, this.player.y, radius);
   }
 
-  /** Reset the idle counter — the UI calls this when the player does something. */
-  markActive(): void {
-    this.turnsIdle = 0;
-  }
 }

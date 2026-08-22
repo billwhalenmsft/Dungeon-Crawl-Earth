@@ -33,6 +33,9 @@ export type GameEvent =
   | { type: 'gold'; actor: Actor; amount: number }
   | { type: 'purchase'; actor: Actor; item: Item; cost: number }
   | { type: 'rarityFound'; rarity: Rarity; item: Item }
+  | { type: 'bossSighted'; boss: Actor }
+  | { type: 'specializationOffered'; options: string[] }
+  | { type: 'specializationChosen'; id: string; name: string }
   | { type: 'gameOver'; victory: boolean; depth: number };
 
 export type EventHandler = (event: GameEvent) => void;

@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS } from '../../core/data/achievements';
 import { CLASSES } from '../../core/data/classes';
 import { getSkill } from '../../core/data/skills';
+import { getSpecialization } from '../../core/data/specializations';
 import type { Game } from '../../core/sim/game';
 import { formatViewers } from '../../core/sim/showrunner';
 import { derive } from '../../core/sim/stats';
@@ -15,7 +16,14 @@ import {
 } from '../../core/types';
 import { RARITY_COLORS } from '../render/palette';
 
-export type PanelId = 'inventory' | 'character' | 'skills' | 'achievements' | 'shop' | 'help';
+export type PanelId =
+  | 'inventory'
+  | 'character'
+  | 'skills'
+  | 'achievements'
+  | 'shop'
+  | 'help'
+  | 'audio';
 
 export interface PanelCallbacks {
   equip: (itemId: string) => void;
@@ -122,6 +130,7 @@ export function renderCharacter(game: Game, host: HTMLElement): void {
   const stats = derive(player);
   const xp = xpProgress(player);
   const cls = CLASSES.find((c) => c.id === player.defId);
+  const spec = player.specialization ? getSpecialization(player.specialization) : undefined;
   const points = player.unspentPoints ?? 0;
 
   const attrRows = ATTRIBUTES.map((attr) => {
@@ -137,8 +146,9 @@ export function renderCharacter(game: Game, host: HTMLElement): void {
   }).join('');
 
   host.innerHTML = `
-    <h2>${player.name} <span class="panel-sub">${cls?.name ?? ''} · Level ${player.level}</span></h2>
-    ${cls ? `<p class="panel-note">${cls.tagline}</p>` : ''}
+    <h2>${player.name} <span class="panel-sub">${spec ? spec.name : (cls?.name ?? '')} · Level ${player.level}</span></h2>
+    ${spec ? `<p class="panel-note">${cls?.name} — ${spec.tagline}</p>` : cls ? `<p class="panel-note">${cls.tagline}</p>` : ''}
+    ${spec ? '' : '<p class="panel-note dim">Class selection happens on floor three.</p>'}
     <div class="stat-grid">
       <div><label>Health</label><span>${Math.ceil(player.hp)} / ${stats.maxHp}</span></div>
       <div><label>Signal</label><span>${Math.floor(player.mp)} / ${stats.maxMp}</span></div>
@@ -275,9 +285,16 @@ export function renderHelp(host: HTMLElement): void {
       <tr><td>k</td><td>Skills</td></tr>
       <tr><td>v</td><td>Achievements</td></tr>
       <tr><td>b</td><td>Trade (safe rooms only)</td></tr>
+      <tr><td>m</td><td>Audio — the System's voice, effects, atmosphere</td></tr>
       <tr><td>?</td><td>This screen</td></tr>
       <tr><td>Esc</td><td>Close panel / cancel targeting</td></tr>
     </table>
+    <h3>The System</h3>
+    <p class="panel-note">
+      The narration is read aloud by your browser's speech engine. Press
+      <kbd>m</kbd> to change the voice, adjust it, or switch it off — nothing is
+      downloaded and nothing leaves your machine.
+    </p>
     <h3>Staying alive</h3>
     <ul class="tips">
       <li><strong>The floor is on a timer.</strong> When it runs out the floor comes down on top of you. Clearing a floor is worth real XP, so descending is progress, not retreat.</li>
@@ -285,7 +302,87 @@ export function renderHelp(host: HTMLElement): void {
       <li><strong>Levelling fully heals you.</strong> Sometimes the safest move is one more kill.</li>
       <li><strong>Viewers are loot.</strong> Critical hits, showy skills and near-death moments raise your audience, and a bigger audience rolls better boxes.</li>
       <li><strong>Safe rooms have no spawns.</strong> Sell junk, buy healing, take a breath.</li>
+      <li><strong>Floor three is class selection.</strong> The System interrupts your descent and makes your class permanent. It restores you completely, so arriving hurt is survivable — but the choice is final.</li>
     </ul>
+  `;
+}
+
+export interface AudioPanelState {
+  voice: boolean;
+  sfx: boolean;
+  ambience: boolean;
+  voiceName: string | null;
+  sfxVolume: number;
+  ambienceVolume: number;
+  voiceVolume: number;
+  voices: { name: string; lang: string }[];
+  speechAvailable: boolean;
+}
+
+export function renderAudio(state: AudioPanelState, host: HTMLElement): void {
+  const voiceOptions = state.voices
+    .map(
+      (v) =>
+        `<option value="${v.name}"${v.name === state.voiceName ? ' selected' : ''}>${v.name} (${v.lang})</option>`,
+    )
+    .join('');
+
+  host.innerHTML = `
+    <h2>Audio <span class="panel-sub">the System, and everything else</span></h2>
+    <p class="panel-note">
+      The narration uses your browser's built-in speech engine, so the voices on
+      offer are the ones your device already has. No audio is downloaded and
+      nothing is sent anywhere.
+    </p>
+
+    <h3>The System's voice</h3>
+    ${
+      state.speechAvailable
+        ? `
+      <div class="audio-row">
+        <label class="audio-toggle">
+          <input type="checkbox" data-audio="voice" ${state.voice ? 'checked' : ''} />
+          <span>Narration</span>
+        </label>
+        <input type="range" min="0" max="1" step="0.05" value="${state.voiceVolume}" data-audio="voiceVolume" />
+      </div>
+      <div class="audio-row">
+        <label class="audio-label">Voice</label>
+        <select data-audio="voiceName" class="audio-select" ${state.voices.length === 0 ? 'disabled' : ''}>
+          ${voiceOptions || '<option value="">Browser default</option>'}
+        </select>
+        <button data-audio-test="1">Test</button>
+      </div>
+      ${
+        state.voices.length === 0
+          ? `<p class="panel-note dim">
+               No speech voices are installed on this device, so the System may
+               stay silent. On most systems you can add them through your
+               operating system's speech or accessibility settings.
+             </p>`
+          : ''
+      }`
+        : `<div class="panel-empty">Your browser does not offer speech synthesis, so the System will stay silent. Everything else still works.</div>`
+    }
+
+    <h3>Sound</h3>
+    <div class="audio-row">
+      <label class="audio-toggle">
+        <input type="checkbox" data-audio="sfx" ${state.sfx ? 'checked' : ''} />
+        <span>Effects</span>
+      </label>
+      <input type="range" min="0" max="1" step="0.05" value="${state.sfxVolume}" data-audio="sfxVolume" />
+    </div>
+    <div class="audio-row">
+      <label class="audio-toggle">
+        <input type="checkbox" data-audio="ambience" ${state.ambience ? 'checked' : ''} />
+        <span>Atmosphere</span>
+      </label>
+      <input type="range" min="0" max="1" step="0.05" value="${state.ambienceVolume}" data-audio="ambienceVolume" />
+    </div>
+    <p class="panel-note dim">
+      All sound is generated in the browser — there are no audio files in this game.
+    </p>
   `;
 }
 

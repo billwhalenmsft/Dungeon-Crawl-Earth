@@ -6,7 +6,7 @@ You are a crawler on a televised dungeon floor. The interesting tension isn't
 "can you kill the monster" — it's that **surviving and entertaining are not the
 same goal**, and the game pays out on both.
 
-Three pillars follow from that:
+Four pillars follow from that:
 
 1. **The audience is a resource.** Viewers go up when you do something worth
    watching: a critical hit, a flashy skill, a boss kill, nearly dying. Viewers
@@ -17,7 +17,10 @@ Three pillars follow from that:
    grab, what do you fight, what do you walk past.
 3. **The System is a character.** The narration is not decoration. It is the
    only voice in the game, it is unsympathetic, and it treats your death as a
-   scheduling matter.
+   scheduling matter. It is also *literally* a voice — see below.
+4. **Being classified is a ceremony, not a menu.** Twice a run the game stops
+   and the System addresses you directly. That beat is the emotional centre of
+   the source material, and a dropdown would waste it.
 
 ## Why a turn-based grid roguelike
 
@@ -28,6 +31,94 @@ Real-time action would have meant shipping a thinner version of all of it.
 
 Turn-based also means the simulation is a pure state machine, which is what makes
 the deterministic-core architecture (and therefore the multiplayer path) work.
+
+## The voice
+
+The narration is spoken aloud through the Web Speech API.
+
+**Why the browser's engine rather than a hosted TTS service:** no API key, no
+network round trip, no per-word cost, no audio to ship, and it works offline.
+The trade-off is real and worth stating plainly — voice quality depends entirely
+on what the player's device has installed, and some devices have nothing. The
+audio panel says so honestly when that happens, and the game plays on in
+silence.
+
+### What is allowed to speak
+
+The log carries two different kinds of line: the narrator's voice
+("Floor three. Retail.") and interface hints ("Stairs down. [>] to descend.").
+Reading the second kind aloud would be grating and would break the fiction.
+
+That distinction is a question about the fiction, so the *simulation* answers it
+rather than the client guessing from wording. Every log line carries a
+`narrate` field:
+
+- `false` — interface text, never spoken
+- `'ambient'` — combat colour, dropped if the narrator is mid-sentence
+- `'normal'` — queues behind whatever is speaking
+- `'critical'` — interrupts, for deaths, bosses and floor intros
+
+The client speaks exactly the sentence it displays, so what you read and what
+you hear can never drift apart. `tests/narration.test.ts` asserts that no hint
+string ever ends up flagged for the voice.
+
+### Making it robust
+
+Speech synthesis is a notoriously flaky API, and the cinematics *await* it, so a
+stuck utterance would strand the player on a black screen. Three defences:
+
+- The narrator watchdogs every utterance and force-completes it if the engine
+  accepts a line and then goes silent — which headless browsers and some mobile
+  engines do.
+- Cinematics additionally cap their own wait, so a hung narrator cannot block
+  the sequence.
+- Chrome silently stops speech after roughly fifteen seconds, so the narrator
+  pauses and resumes on a timer to keep long lines intact.
+
+`tests/voice.test.ts` runs the narrator against a fake speech engine and covers
+priority handling, queue trimming and the stuck-utterance case specifically.
+
+## Sound
+
+Every sound in the game is synthesised at runtime from oscillators and a shared
+noise buffer. There are no audio files.
+
+That is a content-authoring decision as much as a bundle-size one, and it
+matches the reasoning behind glyph rendering: a new sound is a function, not a
+trip to a sample library. Taking damage and dealing damage use deliberately
+different registers — a low, dirty thud versus a bright snap — so you can tell
+them apart with your eyes on the HP bar.
+
+The ambient bed is two detuned oscillators through a slow filter sweep, with its
+base frequency dropping as you descend, so floor nine sits audibly lower and
+heavier than floor one without needing nine audio files. It tightens and rises
+when a floor starts to collapse.
+
+## Class selection
+
+Two ceremonies, one component.
+
+**At the start** the System assigns a provisional class. **On floor three** it
+interrupts the descent, cites your kill count and your audience, and makes the
+choice permanent — each class opens into two designations with a signature
+skill.
+
+Floor three is deliberate: it is late enough that the System is reacting to
+footage rather than guessing, and early enough that the designation shapes most
+of the run.
+
+The gate is enforced in the simulation, not the interface. While
+`pendingSpecialization` is set, every player action returns a failure, so the
+ceremony cannot be dismissed, clicked past, or lost to a reload — it is saved
+and restored mid-choice. Anything that mutates state surfaces it, not just
+player actions, so a ceremony can never end up pending with nothing showing it.
+
+Hovering an option makes the System pitch it aloud at `ambient` priority, so
+sweeping the mouse across the cards cannot queue a backlog of narration.
+
+Skipping fast-forwards the whole sequence rather than one line at a time, and
+carries that intent into the confirmation — a repeat player gets from the title
+screen into a run in under two seconds.
 
 ## Architecture
 
@@ -63,6 +154,9 @@ ranged monsters shoot from the dark, asymmetric vision is a bug you feel.
 every corridor is carved between two sibling subtrees, so no floor can generate
 with unreachable stairs. `tests/mapgen.test.ts` holds us to that across 60 seeds.
 
+**Two ceremonies sharing one component**, driven by data rather than bespoke
+screens, so adding a third (a floor-six prestige, say) is a config object.
+
 **Diminishing-returns armour** (`damage × (1 − def/(def+45))`). Flat subtraction
 makes armour either worthless or invincible; this keeps every point worth
 something and never reaches total immunity.
@@ -89,16 +183,24 @@ for having the probe.
 
 ## Balance
 
-Measured with `npm run balance`: 20 runs per class, autopilot with perfect
-information about visible monsters, optimal gear swaps and no hesitation. **Treat
-its win rate as an upper bound on a human's.**
+Measured with `npm run balance`: 16 runs per class, autopilot with perfect
+information about visible monsters, optimal gear swaps, no hesitation and no
+misclicks, alternating designations so both branches are sampled.
 
-| Class | Avg depth | Avg level | Wins |
-| --- | --- | --- | --- |
-| Scrapyard Brawler | 7.0 | 8.7 | 9/20 |
-| Signal Witch | 7.5 | 10.7 | 13/20 |
-| Feral Handler | 6.8 | 8.8 | 8/20 |
-| Grave Comedian | 7.0 | 9.6 | 12/20 |
+**Treat its win rate as an upper bound on a human's, and a loose one.** The bot
+wins most runs. A person playing this for the first time will not — they will
+die somewhere between floors three and five, which is where the numbers put a
+player who is still learning the collapse timer.
+
+| Class | Avg depth | Avg level | Wins | Designations sampled |
+| --- | --- | --- | --- | --- |
+| Scrapyard Brawler | 8.9 | 12.3 | 14/16 | Wrecking Crew 8 · Bloodsport 8 |
+| Signal Witch | 8.4 | 12.0 | 13/16 | Broadcast Tyrant 8 · Static Saint 8 |
+| Feral Handler | 8.9 | 12.1 | 15/16 | Apex 8 · Snare Artist 8 |
+| Grave Comedian | 8.2 | 11.5 | 11/16 | Heckler 8 · Headliner 7 |
+
+Across those 64 runs, 11 deaths spread over 8 distinct causes — two bosses, five
+monster types and status effects — with no cause accounting for more than two.
 
 What's being tuned for isn't a target win rate so much as two shape properties:
 
@@ -108,8 +210,23 @@ What's being tuned for isn't a target win rate so much as two shape properties:
   across status effects, four different bosses, five monster types and the
   collapse. When one row owns the table, that's a bug, not a difficulty setting.
 
-Status effects are currently the largest single row, which is legitimate: they
-reward carrying cures, and the autopilot never buys any.
+Status effects are consistently among the largest rows, which is legitimate:
+they reward carrying cures, and the autopilot never buys any.
+
+The probe alternates between the two designations across runs, so both branches
+of every class are measured rather than only the first one offered.
+
+### The specialisation spike
+
+Adding the floor-three ceremony moved the autopilot's win rate from roughly
+10/20 to roughly 17/20 in one change — a designation grants a signature skill,
+a large stat bump and a full restore, all at once.
+
+The fix was to make floors four to nine harder rather than to shrink the reward.
+The ceremony is the emotional peak of a run; a version of it that does not feel
+powerful is not worth stopping the game for. So monster scaling, floor density
+and the three back-half bosses were all raised to meet a specialised crawler
+instead.
 
 ## Content
 

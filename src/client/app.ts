@@ -1,5 +1,8 @@
-import { CLASSES } from '../core/data/classes';
 import { getSkill } from '../core/data/skills';
+import { audioDirector } from './audio/director';
+import { playSfx } from './audio/sfx';
+import { narrator } from './audio/voice';
+import { Ceremony, openingCeremony, specializationCeremony } from './ui/ceremony';
 import type { GameEvent } from '../core/events';
 import { chebyshev } from '../core/map/fov';
 import { dijkstraMap, stepDownhill } from '../core/map/pathfind';
@@ -16,6 +19,7 @@ import { Hud, type HudElements } from './ui/hud';
 import { MessageLog } from './ui/log';
 import {
   renderAchievements,
+  renderAudio,
   renderBoxReveal,
   renderCharacter,
   renderHelp,
@@ -47,6 +51,9 @@ export class App {
   /** Re-render every view from the sim. Public so the debug handle can call it. */
   refresh(): void {
     this.sync();
+    // Any state change can leave a ceremony pending, not just a player action,
+    // so surface it here as well — the sim refuses input until it is answered.
+    void this.checkCeremony();
   }
 
   private game: Game | null = null;
@@ -61,6 +68,9 @@ export class App {
   private lastFrame = 0;
   private unsubscribe: (() => void) | null = null;
   private pendingReveal = false;
+  private ceremony: Ceremony;
+  /** True while a ceremony owns the screen, so input and saves stand down. */
+  private ceremonyActive = false;
 
   constructor() {
     this.renderer = new Renderer($<HTMLCanvasElement>('map-canvas'));
@@ -83,6 +93,7 @@ export class App {
       threats: $('threats'),
     } satisfies HudElements);
 
+    this.ceremony = new Ceremony($('ceremony'));
     this.bindGlobalEvents();
     this.showTitle();
     requestAnimationFrame((t) => this.frame(t));
@@ -94,20 +105,7 @@ export class App {
     const screen = $('screen');
     screen.classList.remove('hidden');
     $('game-root').classList.add('hidden');
-
-    const classCards = CLASSES.map(
-      (cls) => `
-      <button class="class-card" data-class="${cls.id}">
-        <span class="class-name">${cls.name}</span>
-        <span class="class-tagline">${cls.tagline}</span>
-        <span class="class-desc">${cls.description}</span>
-        <span class="class-stats">
-          ${Object.entries(cls.attrs)
-            .map(([k, v]) => `<em>${k.toUpperCase()}</em> ${v}`)
-            .join(' · ')}
-        </span>
-      </button>`,
-    ).join('');
+    audioDirector.stopAll();
 
     const canContinue = hasSave(window.localStorage);
 
@@ -118,33 +116,31 @@ export class App {
           Every building on the planet came down at once. What is underneath is on television,
           it is scored for an audience you cannot see, and you are the entertainment.
         </p>
-        ${canContinue ? `<button id="continue-btn" class="primary big">Continue your run</button>` : ''}
+        ${canContinue ? `<button id="continue-btn" class="ghost big">Continue your run</button>` : ''}
         <div class="setup">
           <label>Name <input id="name-input" maxlength="18" value="Crawler" /></label>
           <label>Seed <input id="seed-input" maxlength="24" placeholder="leave blank for random" /></label>
         </div>
-        <h2 class="pick">Pick your class</h2>
-        <div class="class-grid">${classCards}</div>
+        <button id="begin-btn" class="primary big">Begin the descent</button>
+        <p class="voice-note" id="voice-note"></p>
         <p class="footnote">
-          Turn-based. Nine floors. Nothing is saved but the run you are on.
-          Press <kbd>?</kbd> in game for controls.
+          Turn-based. Nine floors. The System narrates aloud — headphones recommended.
+          Press <kbd>?</kbd> in game for controls, or <kbd>🔊</kbd> to change the voice.
         </p>
       </div>`;
 
-    screen.querySelectorAll<HTMLElement>('.class-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const classId = card.dataset.class!;
-        const name = ($('name-input') as HTMLInputElement).value.trim() || 'Crawler';
-        const seedInput = ($('seed-input') as HTMLInputElement).value.trim();
-        // Only the seed falls back to wall-clock entropy; everything downstream
-        // is derived deterministically from it.
-        const seed = seedInput || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-        this.startGame(new Game({ seed, classId, playerName: name }), true);
-      });
+    const note = $('voice-note');
+    note.textContent = narrator.available
+      ? 'The System speaks. You can change its voice, or silence it, from the audio panel.'
+      : 'Your browser has no speech engine, so the System will stay silent. Everything else works.';
+
+    $('begin-btn').addEventListener('click', () => {
+      void this.beginNewRun();
     });
 
     const continueBtn = document.getElementById('continue-btn');
     continueBtn?.addEventListener('click', () => {
+      audioDirector.unlock();
       const restored = loadFromStorage(window.localStorage);
       if (!restored) {
         continueBtn.textContent = 'That save could not be read.';
@@ -152,6 +148,26 @@ export class App {
       }
       this.startGame(restored, false);
     });
+  }
+
+  /** Opening ceremony, then the run. */
+  private async beginNewRun(): Promise<void> {
+    // Browsers only allow audio to start from a gesture, and this click is it.
+    audioDirector.unlock();
+
+    const name = ($('name-input') as HTMLInputElement).value.trim() || 'Crawler';
+    const seedInput = ($('seed-input') as HTMLInputElement).value.trim();
+    // Only the seed draws on wall-clock entropy; everything downstream is
+    // derived deterministically from it.
+    const seed =
+      seedInput || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+    $('screen').classList.add('hidden');
+    this.ceremonyActive = true;
+    const classId = await this.ceremony.run(openingCeremony(name));
+    this.ceremonyActive = false;
+
+    this.startGame(new Game({ seed, classId, playerName: name }), true);
   }
 
   private startGame(game: Game, fresh: boolean): void {
@@ -169,7 +185,15 @@ export class App {
     $('game-root').classList.remove('hidden');
     this.renderer.resize();
     game.refreshFov();
+
+    audioDirector.unlock();
+    audioDirector.startFloor(game.depth);
+    // A resumed run should not replay its entire backlog of narration.
+    if (fresh) audioDirector.resetNarrationCursor([]);
+    else audioDirector.resetNarrationCursor(game.log);
+
     this.sync();
+    void this.checkCeremony();
   }
 
   private showGameOver(): void {
@@ -202,7 +226,11 @@ export class App {
       </div>`;
 
     clearStorage(window.localStorage);
-    $('restart-btn').addEventListener('click', () => this.showTitle());
+    audioDirector.stopAll();
+    $('restart-btn').addEventListener('click', () => {
+      playSfx('select');
+      this.showTitle();
+    });
   }
 
   // ------------------------------------------------------------- events
@@ -211,6 +239,8 @@ export class App {
   private onGameEvent(event: GameEvent): void {
     const game = this.game;
     if (!game) return;
+
+    audioDirector.handleEvent(event, game);
 
     switch (event.type) {
       case 'attack': {
@@ -254,6 +284,10 @@ export class App {
         break;
       case 'boxOpened':
         this.showReveal(event.tier, event.items, event.gold);
+        break;
+      case 'bossSighted':
+        this.effects.addShake(10);
+        this.toast(event.boss.name.toUpperCase(), 'Boss encounter.', 'danger');
         break;
       case 'gameOver':
         // Let the last frame of feedback land before the summary takes over.
@@ -326,6 +360,15 @@ export class App {
     });
 
     $('panel-body').addEventListener('click', (e) => this.onPanelClick(e));
+    $('panel-body').addEventListener('change', (e) => this.onAudioControl(e));
+    $('panel-body').addEventListener('input', (e) => this.onAudioControl(e));
+
+    // The browser fills in its voice list asynchronously, so the audio panel
+    // has to be able to repopulate itself after it has already been drawn.
+    narrator.onVoicesReady(() => {
+      audioDirector.adoptDefaultVoice(narrator.currentVoiceName);
+      if (this.openPanel === 'audio') this.renderPanel();
+    });
     $('panel-close').addEventListener('click', () => this.closePanel());
 
     document.querySelectorAll<HTMLElement>('[data-open-panel]').forEach((button) => {
@@ -335,6 +378,7 @@ export class App {
 
   private onKeyDown(e: KeyboardEvent): void {
     if (isTypingTarget(e.target)) return;
+    if (this.ceremonyActive) return;
     const game = this.game;
 
     if (this.pendingReveal) {
@@ -363,6 +407,7 @@ export class App {
       b: 'shop',
       '?': 'help',
       '/': 'help',
+      m: 'audio',
     };
     const panel = panelKeys[e.key];
     if (panel && !(e.key === 'b' && this.targeting)) {
@@ -428,7 +473,7 @@ export class App {
 
   private onCanvasClick(e: MouseEvent): void {
     const game = this.game;
-    if (!game || game.over) return;
+    if (!game || game.over || this.ceremonyActive) return;
     const tile = this.renderer.screenToTile(e.clientX, e.clientY);
 
     if (this.targeting) {
@@ -542,13 +587,39 @@ export class App {
     if (!game || game.over) return;
     const result = action();
     if (!result.ok && result.reason) game.addLog(result.reason, 'bad');
-    else if (result.ok) game.markActive();
     this.afterAction();
   }
 
   private afterAction(): void {
     const game = this.game;
     if (!game) return;
+    this.sync();
+    if (!game.over) saveToStorage(game, window.localStorage);
+    void this.checkCeremony();
+  }
+
+  /**
+   * The floor-three interruption. The sim refuses player actions while a choice
+   * is pending, so this is the only thing that can clear it.
+   */
+  private async checkCeremony(): Promise<void> {
+    const game = this.game;
+    if (!game || this.ceremonyActive || !game.pendingSpecialization) return;
+
+    this.ceremonyActive = true;
+    this.closePanel();
+    narrator.stop();
+
+    const config = specializationCeremony(game.player.name, game.pendingSpecialization, {
+      kills: game.showrunner.stats.kills,
+      depth: game.depth,
+      viewers: formatViewers(game.showrunner.viewers),
+    });
+    const chosen = await this.ceremony.run(config);
+    const result = game.chooseSpecialization(chosen);
+    if (!result.ok && result.reason) game.addLog(result.reason, 'bad');
+
+    this.ceremonyActive = false;
     this.sync();
     if (!game.over) saveToStorage(game, window.localStorage);
   }
@@ -594,12 +665,63 @@ export class App {
       case 'help':
         renderHelp(body);
         break;
+      case 'audio':
+        renderAudio(
+          {
+            ...audioDirector.settings,
+            voices: narrator.listVoices(),
+            speechAvailable: narrator.available,
+          },
+          body,
+        );
+        break;
+    }
+  }
+
+  /** Live-updating audio controls. Applied and persisted immediately. */
+  private onAudioControl(e: Event): void {
+    const target = e.target as HTMLElement;
+    const key = target.dataset?.audio;
+    if (!key) return;
+
+    if (target instanceof HTMLInputElement) {
+      if (target.type === 'checkbox') {
+        audioDirector.unlock();
+        audioDirector.update({ [key]: target.checked } as never);
+        if (key === 'ambience' && target.checked && this.game) {
+          audioDirector.startFloor(this.game.depth);
+        }
+        if (key === 'voice' && target.checked) {
+          narrator.say('Narration restored.', 'system', 'critical');
+        }
+      } else if (target.type === 'range') {
+        audioDirector.update({ [key]: Number(target.value) } as never);
+      }
+      return;
+    }
+
+    if (target instanceof HTMLSelectElement && key === 'voiceName') {
+      audioDirector.update({ voiceName: target.value });
+      narrator.stop();
+      narrator.say('Voice set. This is how the System will sound.', 'system', 'critical');
     }
   }
 
   private onPanelClick(e: MouseEvent): void {
     const game = this.game;
     if (!game) return;
+
+    if ((e.target as HTMLElement).closest('[data-audio-test]')) {
+      audioDirector.unlock();
+      narrator.stop();
+      narrator.say(
+        'Floor three. Retail. Statistically the most popular floor with viewers, and the least popular with crawlers.',
+        'system',
+        'critical',
+      );
+      return;
+    }
+
     const button = (e.target as HTMLElement).closest<HTMLElement>('button[data-act]');
     if (!button) return;
 
@@ -644,6 +766,8 @@ export class App {
     if (!game) return;
     this.hud.render(game);
     this.messageLog.render(game.log);
+    audioDirector.narrateLog(game.log);
+    audioDirector.syncAmbience(game);
     if (this.openPanel) this.renderPanel();
     $('shop-button').classList.toggle('available', game.inSafeRoom && game.shop.length > 0);
     $('stairs-hint').classList.toggle('hidden', !game.onStairs);

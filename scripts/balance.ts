@@ -20,11 +20,19 @@ const score = (m: any) =>
   (m?.attack ?? 0) * 1.5 + (m?.defense ?? 0) * 1.5 + (m?.maxHp ?? 0) / 3 + (m?.maxMp ?? 0) / 5 + (m?.speed ?? 0) / 6;
 
 /** A competent-player bot: manages resources, uses skills, fights in doorways. */
-function autoplay(game: Game, maxActions: number) {
+function autoplay(game: Game, maxActions: number, specPick = 0) {
   let actions = 0;
   while (!game.over && actions < maxActions) {
     actions++;
     const p = game.player;
+
+    // Answer the floor-three ceremony, alternating between the two designations
+    // across runs so the probe measures both branches rather than only the first.
+    if (game.pendingSpecialization) {
+      const pick = game.pendingSpecialization[specPick % game.pendingSpecialization.length];
+      game.chooseSpecialization(pick);
+      continue;
+    }
     const stats = derive(p);
     const hpFrac = p.hp / stats.maxHp;
     const near = game.monsters.filter((m) => m.alive && chebyshev(m.x, m.y, p.x, p.y) <= 6);
@@ -112,6 +120,7 @@ const classes = ['scrapper', 'signal_witch', 'handler', 'comedian'];
 const avg = (a: number[]) => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
 for (const cls of classes) {
   const depths: number[] = [], levels: number[] = [], kills: number[] = [], viewers: number[] = [];
+  const specs: string[] = [];
   let wins = 0;
   for (let i = 0; i < RUNS; i++) {
     const g = new Game({ seed: `bal-${cls}-${i}`, classId: cls, playerName: 'Bot' });
@@ -123,7 +132,7 @@ for (const cls of classes) {
       if (e.type === 'damage' && e.target.kind === 'player' && e.source === 'collapse') lastAttacker = 'THE COLLAPSE';
       if (e.type === 'damage' && e.target.kind === 'player' && e.source === 'status') lastAttacker = 'status effects';
     });
-    autoplay(g, 30000);
+    autoplay(g, 30000, i);
     if (!g.victory) {
       nearAtDeath = g.monsters.filter((m) => m.alive && chebyshev(m.x, m.y, g.player.x, g.player.y) <= 4).length;
       const key = `${lastAttacker} (${nearAtDeath} nearby)`;
@@ -131,6 +140,7 @@ for (const cls of classes) {
       deathDepths.push(g.depth);
       void key;
     }
+    specs.push(g.player.specialization ?? 'none');
     depths.push(g.showrunner.stats.deepestDepth);
     levels.push(g.player.level);
     kills.push(g.showrunner.stats.kills);
@@ -140,6 +150,8 @@ for (const cls of classes) {
   console.log(
     `${cls.padEnd(13)} avgDepth=${avg(depths)} maxDepth=${Math.max(...depths)} avgLvl=${avg(levels)} avgKills=${avg(kills)} wins=${wins}/${RUNS} avgViewers=${Math.round(viewers.reduce((a, b) => a + b, 0) / RUNS).toLocaleString()}`,
   );
+  const specCounts = specs.reduce<Record<string, number>>((acc, s2) => ((acc[s2] = (acc[s2] ?? 0) + 1), acc), {});
+  console.log(`              designations: ${Object.entries(specCounts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 }
 
 console.log('\n--- what kills runs ---');

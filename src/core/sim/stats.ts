@@ -76,9 +76,10 @@ export function derive(actor: Actor): DerivedStats {
         defense = Math.floor(defense * 0.7);
         break;
       case 'blinded':
-        // Blinded actors flail: they can still swing, just badly.
-        attack = Math.floor(attack * 0.5);
-        dodge *= 0.4;
+        // Blinded actors flail: they can still swing, just badly. Kept above a
+        // hard disable so blind-stacking is strong rather than an auto-win.
+        attack = Math.floor(attack * 0.62);
+        dodge *= 0.45;
         break;
       case 'shielded':
         defense += status.power;

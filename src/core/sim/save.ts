@@ -37,6 +37,7 @@ export interface SaveData {
   turnsIdle: number;
   over: boolean;
   victory: boolean;
+  pendingSpecialization: string[] | null;
   map: {
     width: number;
     height: number;
@@ -71,6 +72,7 @@ export function serialize(game: Game): SaveData {
     turnsIdle: game.turnsIdle,
     over: game.over,
     victory: game.victory,
+    pendingSpecialization: clone(game.pendingSpecialization),
     map: {
       width: game.map.width,
       height: game.map.height,
@@ -116,6 +118,7 @@ export function deserialize(data: SaveData): Game {
   game.turnsIdle = data.turnsIdle;
   game.over = data.over;
   game.victory = data.victory;
+  game.pendingSpecialization = data.pendingSpecialization ?? null;
 
   const map = new DungeonMap(data.map.width, data.map.height);
   map.tiles = Uint8Array.from(data.map.tiles);

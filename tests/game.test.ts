@@ -21,6 +21,12 @@ function autoplay(game: Game, maxActions: number): number {
   while (!game.over && actions < maxActions) {
     actions++;
 
+    // The floor-three ceremony blocks every other action until it is answered.
+    if (game.pendingSpecialization) {
+      game.chooseSpecialization(game.pendingSpecialization[0]);
+      continue;
+    }
+
     const stats = derive(game.player);
     if (game.player.hp < stats.maxHp * 0.35) {
       const potion = game.player.inventory.find(

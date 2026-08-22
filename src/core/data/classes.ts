@@ -18,8 +18,8 @@ export const CLASSES: ClassDef[] = [
     skillProgression: [
       { level: 3, skillId: 'cleave' },
       { level: 5, skillId: 'bulwark' },
-      { level: 7, skillId: 'bloodletter' },
-      { level: 10, skillId: 'improvised_bomb' },
+      { level: 7, skillId: 'improvised_bomb' },
+      { level: 10, skillId: 'bloodletter' },
     ],
     startingItems: ['pipe_wrench', 'work_jacket', 'stim_patch', 'stim_patch'],
   },

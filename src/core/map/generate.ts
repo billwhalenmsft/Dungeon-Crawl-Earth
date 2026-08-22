@@ -99,7 +99,11 @@ export function generateFloor(rng: RNG, opts: GenOptions): GeneratedFloor {
   }
 
   if (opts.safeRoom && rooms.length > 2) {
-    const candidates = rooms.filter((r) => r.kind === 'normal');
+    // The exit room must be excluded explicitly. It is only tagged 'boss' on
+    // boss floors, so on a safe-room-without-boss floor (floor one, among
+    // others) it is still 'normal' — and carving a safe room over it replaces
+    // the staircase with plain floor, leaving the floor unwinnable.
+    const candidates = rooms.filter((r) => r.kind === 'normal' && r !== a && r !== b);
     if (candidates.length > 0) {
       const safe = candidates[rng.int(candidates.length)];
       safe.kind = 'safe';
@@ -109,6 +113,9 @@ export function generateFloor(rng: RNG, opts: GenOptions): GeneratedFloor {
 
   scatterClutter(map, rng, opts.clutter);
   placeDoors(map, rooms, rng);
+
+  // Belt and braces: the exit is the one tile a floor cannot do without.
+  map.set(stairs.x, stairs.y, Tile.StairsDown);
 
   map.rooms = rooms;
   return { map, entry, stairs, rooms };
