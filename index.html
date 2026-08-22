@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>Dungeon Crawler Earth</title>
+    <meta
+      name="description"
+      content="A turn-based roguelike where Earth is the dungeon, the dungeon is televised, and you are the entertainment."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Title / class select / game over all render into this overlay. -->
+    <div id="screen"></div>
+
+    <div id="game-root" class="hidden">
+      <header id="topbar">
+        <div class="floor-block">
+          <div id="floor-name">FLOOR 1</div>
+          <div id="floor-sub"></div>
+        </div>
+        <div class="meters">
+          <div class="meter">
+            <span class="meter-label">AUDIENCE</span>
+            <span id="viewer-text" class="meter-value viewers">0</span>
+          </div>
+          <div class="meter">
+            <span class="meter-label">GOLD</span>
+            <span id="gold-text" class="meter-value gold">0</span>
+          </div>
+          <div class="meter">
+            <span class="meter-label">TURN</span>
+            <span id="turn-text" class="meter-value">T0</span>
+          </div>
+          <div class="meter">
+            <span class="meter-label">FLOOR TIMER</span>
+            <span id="collapse-text" class="meter-value collapse-ok">—</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="stage">
+        <canvas id="map-canvas"></canvas>
+        <div id="stairs-hint" class="hidden">Stairs down — press <kbd>&gt;</kbd></div>
+        <div id="toasts"></div>
+      </main>
+
+      <aside id="sidebar">
+        <section class="vitals">
+          <div id="level-text" class="level">LVL 1</div>
+          <div class="bar-row">
+            <div class="bar hp"><div id="hp-bar"></div></div>
+            <span id="hp-text" class="bar-text">0 / 0</span>
+          </div>
+          <div class="bar-row">
+            <div class="bar mp"><div id="mp-bar"></div></div>
+            <span id="mp-text" class="bar-text">0 / 0</span>
+          </div>
+          <div class="bar xp"><div id="xp-bar"></div></div>
+          <div id="statuses" class="statuses"></div>
+        </section>
+
+        <section class="minimap-block">
+          <canvas id="minimap"></canvas>
+        </section>
+
+        <section class="threats-block">
+          <h4>In sight</h4>
+          <div id="threats"></div>
+        </section>
+
+        <section class="log-block">
+          <h4>Broadcast</h4>
+          <div id="log"></div>
+        </section>
+      </aside>
+
+      <nav id="actionbar">
+        <div id="skill-bar"></div>
+        <div class="panel-buttons">
+          <button data-open-panel="inventory"><kbd>i</kbd> Inventory</button>
+          <button data-open-panel="character"><kbd>c</kbd> Character</button>
+          <button data-open-panel="skills"><kbd>k</kbd> Skills</button>
+          <button data-open-panel="achievements"><kbd>v</kbd> Achievements</button>
+          <button data-open-panel="shop" id="shop-button"><kbd>b</kbd> Trade</button>
+          <button data-open-panel="help"><kbd>?</kbd> Help</button>
+        </div>
+      </nav>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="panel-inner">
+        <button id="panel-close" aria-label="Close">✕</button>
+        <div id="panel-body"></div>
+      </div>
+    </div>
+
+    <div id="reveal" class="hidden">
+      <div id="reveal-body"></div>
+    </div>
+
+    <div id="tooltip" class="hidden"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
