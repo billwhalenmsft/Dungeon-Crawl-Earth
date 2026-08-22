@@ -1,6 +1,7 @@
 import { getSkill } from '../core/data/skills';
 import { castList, voiceFor } from './audio/casting';
 import { getCharacter } from '../core/data/characters';
+import { clips } from './audio/clips';
 import { audioDirector } from './audio/director';
 import { playSfx } from './audio/sfx';
 import { narrator } from './audio/voice';
@@ -96,6 +97,9 @@ export class App {
     } satisfies HudElements);
 
     this.ceremony = new Ceremony($('ceremony'));
+    // Fetch the recorded-voice manifest early so the cast's first line on any
+    // floor plays as a clip rather than falling back to synthesis.
+    void clips.load();
     this.bindGlobalEvents();
     this.showTitle();
     requestAnimationFrame((t) => this.frame(t));
@@ -720,7 +724,7 @@ export class App {
       const character = getCharacter(audition.dataset.audition);
       if (character) {
         narrator.stop();
-        narrator.say(character.sample, voiceFor(character.id), 'critical');
+        narrator.say(character.sample, voiceFor(character.id), 'critical', undefined, character.id);
       }
       return;
     }

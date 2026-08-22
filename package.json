@@ -12,9 +12,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "balance": "vite-node scripts/balance.ts",
-    "smoke": "vite preview --port 4173 & sleep 3 && node scripts/smoke.mjs; kill %1"
+    "smoke": "vite preview --port 4173 & sleep 3 && node scripts/smoke.mjs; kill %1",
+    "voices": "vite-node scripts/voice-lines.ts > voice-lines.json && python3 scripts/generate_voices.py voice-lines.json && rm -f voice-lines.json"
   },
   "devDependencies": {
+    "@types/node": "^26.2.0",
     "playwright": "^1.62.1",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",

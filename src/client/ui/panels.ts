@@ -338,9 +338,9 @@ export function renderAudio(state: AudioPanelState, host: HTMLElement): void {
   host.innerHTML = `
     <h2>Audio <span class="panel-sub">the System, and everything else</span></h2>
     <p class="panel-note">
-      The narration uses your browser's built-in speech engine, so the voices on
-      offer are the ones your device already has. No audio is downloaded and
-      nothing is sent anywhere.
+      The System's narration uses your browser's built-in speech engine; the
+      rest of the cast is pre-recorded and ships with the game. Nothing is sent
+      anywhere at runtime.
     </p>
 
     <h3>The System's voice</h3>
@@ -378,8 +378,10 @@ export function renderAudio(state: AudioPanelState, host: HTMLElement): void {
         ? `
     <h3>The cast</h3>
     <p class="panel-note">
-      One narrator, every part — each character is the same voice in a
-      different register, the way an audiobook does it.
+      The characters are recorded performances — each one a different neural
+      voice, shipped with the game. Only the System speaks through your
+      browser's engine, because the System is a machine and should sound like
+      whichever machine it is currently possessing.
     </p>
     <div class="cast-list">
       ${state.cast

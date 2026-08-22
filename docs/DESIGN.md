@@ -83,21 +83,44 @@ priority handling, queue trimming and the stuck-utterance case specifically.
 Everyone who talks is registered in `core/data/characters.ts`: the System, the
 sponsor Announcer, Sixth the safe-room proprietor, and the four bosses. What a
 character says is fiction, so dialogue lives in the core; what they sound like
-is presentation, so the voice treatments live in `client/audio/casting.ts`.
+is presentation, so that lives in the client and the voice pipeline.
 
-The casting is deliberately audiobook-style: every character is performed by
-the same engine voice the player chose, distinguished only by pitch, rate and
-level — one narrator playing a whole cast. Registers are spread wide on
-purpose; with synthetic voices a subtle difference reads as an accident, a
-large one reads as a character. A test enforces that every cast member sits at
-least a fixed distance from the narrator's baseline.
+**The cast is recorded, not synthesized at runtime.** Every authored cast line
+is pre-rendered by `scripts/generate_voices.py` using Piper TTS and a
+904-speaker model, with each character cast as a genuinely different speaker.
+Casting was done by measurement, not listening: a survey script synthesizes a
+test line across the speaker pool, estimates fundamental frequency by
+autocorrelation, and characters are assigned registers from the spread —
+Gridlock lands at 79 Hz, Sixth at 276 Hz. The two monsters are additionally
+pitch-shifted by resampling, which deepens and slows the voice together;
+for them that coupling is the direction, not an artefact.
 
-Bosses get three authored beats — entrance, bloodied, last words — triggered by
-the sim and delivered in first person, while the System's own taunt line stays
-stage direction. Each beat fires exactly once and the fired-state is saved, so
-a reload cannot replay an entrance. Sixth reacts to arrivals, purchases, sales
-and empty pockets, at ambient priority so shopping quickly never queues a
-speech backlog.
+**The System deliberately stays on live browser synthesis.** Two reasons that
+line up: its lines are templated with run state (names, numbers, floors), so
+they cannot be pre-rendered; and it is an AI in the fiction, so a synthetic
+voice is characterisation, not a compromise. The split also avoids the
+jarring effect of one voice pipeline impersonating the other — humans sound
+human, the machine sounds like a machine.
+
+Clips are looked up by a stable hash of `speaker|text`
+(`core/voicehash.ts`), shared between the generation script and the runtime.
+Editing a line orphans its clip: the runtime falls back to live synthesis in
+the character's register (the treatments in `client/audio/casting.ts` remain
+as the fallback and as the System's palette), and a test fails until the
+clips are regenerated — dialogue and recordings cannot silently drift apart.
+
+Bosses get three authored beats — entrance, bloodied, last words — triggered
+by the sim and delivered in first person, while the System's own taunt line
+stays stage direction. Each beat fires exactly once and the fired-state is
+saved, so a reload cannot replay an entrance. Sixth reacts to arrivals,
+purchases, sales and empty pockets, at ambient priority so rapid trading
+never queues a backlog.
+
+On voice likeness: the audiobooks this game draws on are famous for one actor
+performing every character. This project borrows the *technique* — one
+pipeline, many distinct registers — and none of the performances. No real
+person's voice is cloned or imitated; the models are trained on openly
+licensed speech corpora (LibriTTS-R, CC BY 4.0).
 
 ## Sound
 

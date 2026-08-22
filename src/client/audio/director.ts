@@ -119,7 +119,7 @@ export class AudioDirector {
       if (entry.id <= this.lastSpokenLogId) continue;
       this.lastSpokenLogId = entry.id;
       if (!entry.narrate) continue;
-      narrator.say(entry.text, profileFor(entry), entry.narrate);
+      narrator.say(entry.text, profileFor(entry), entry.narrate, undefined, entry.speaker);
     }
   }
 

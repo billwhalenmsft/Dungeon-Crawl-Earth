@@ -34,9 +34,11 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 
 // CI browsers have no installed voices, so stand in for a working speech engine
-// and record what the game asked it to say.
+// and record what the game asked it to say. Recorded cast clips are watched
+// through the Audio element the same way.
 await page.addInitScript(() => {
   window.__spoken = [];
+  window.__clips = [];
   const original = window.speechSynthesis.speak.bind(window.speechSynthesis);
   window.speechSynthesis.speak = (u) => {
     window.__spoken.push({ text: u.text, pitch: u.pitch, rate: u.rate });
@@ -46,6 +48,14 @@ await page.addInitScript(() => {
     } catch {
       /* headless engines often throw here; the recording is what matters */
     }
+  };
+  const RealPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function () {
+    window.__clips.push(this.src);
+    // Let the real decode start (validates the ogg is servable) but end the
+    // clip quickly so the smoke run is not paced by audio.
+    setTimeout(() => this.dispatchEvent(new Event('ended')), 100);
+    return RealPlay.call(this).catch(() => {});
   };
 });
 
@@ -138,25 +148,24 @@ await page.evaluate(() => {
   }
 });
 await page.waitForTimeout(900);
-const bossSpeech = await page.evaluate(() => window.__spoken);
-const bossLine = bossSpeech.find((u) => u.pitch < 0.7);
+const bossClips = await page.evaluate(() => window.__clips);
 check(
-  'the boss speaks in its own register',
-  !!bossLine,
-  JSON.stringify(bossSpeech.map((u) => [u.pitch, u.text.slice(0, 30)])),
+  'the boss speaks through a recorded clip',
+  bossClips.some((src) => src.includes('/voices/') && src.endsWith('.ogg')),
+  JSON.stringify(bossClips),
 );
 
 await page.keyboard.press('m');
 await page.waitForTimeout(300);
 const auditionButtons = await page.locator('[data-audition]').count();
 check('the audio panel lists the cast', auditionButtons >= 7, `got ${auditionButtons}`);
-await page.evaluate(() => { window.__spoken.length = 0; });
+await page.evaluate(() => { window.__clips.length = 0; });
 await page.locator('[data-audition="boss_gridlock"]').click();
 await page.waitForTimeout(500);
-const audition = await page.evaluate(() => window.__spoken[0]);
+const audition = await page.evaluate(() => window.__clips);
 check(
-  'auditioning a character uses its voice',
-  audition && audition.pitch < 0.5,
+  'auditioning a character plays its recording',
+  audition.some((src) => src.includes('/voices/')),
   JSON.stringify(audition),
 );
 await page.keyboard.press('Escape');

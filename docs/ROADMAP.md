@@ -13,11 +13,12 @@ timer, safe-room trading, save and resume.
 and per-floor ambience** with no audio files, and **two class ceremonies** — a
 provisional assignment at the start and a permanent one on floor three.
 
-A voiced cast — the four bosses, a safe-room proprietor, and a sponsor
-announcer, all performed audiobook-style by one narrator voice in different
-registers.
+A recorded cast — the four bosses, a safe-room proprietor and a sponsor
+announcer, each a genuinely different neural voice, pre-rendered and shipped
+with the game (~1.3 MB). The System stays on live browser synthesis: its lines
+are dynamic, and it is a machine.
 
-106 tests, a balance probe, a browser smoke test.
+112 tests, a balance probe, a browser smoke test.
 
 ## Next: depth before breadth
 
@@ -47,9 +48,12 @@ The premise has room the current build doesn't use:
 - **Sponsor contracts with obligations**, not just payouts. Accept the deal and
   you owe a kill quota, or a floor time, or a specific stupid stunt.
 - **A viewer chat feed** in the sidebar, reacting to what you actually did.
-- **A bigger cast.** Bosses, the Announcer and Sixth are voiced; rival
-  crawlers and floor-specific NPCs are now data entries — a character def, a
-  voice treatment, and dialogue hooks.
+- **A bigger cast.** Bosses, the Announcer and Sixth are recorded; a new
+  character is a data entry, a casting line in the generation script, and one
+  `npm run voices`. Rival crawlers and floor NPCs are the obvious additions.
+- **Higher-grade recordings.** The pipeline is provider-agnostic: the manifest
+  of lines is plain JSON, so pointing the generator at a premium TTS (with an
+  API key) upgrades the whole cast without touching the game.
 - **Reactive narration.** The System currently draws barks from pools. Feeding
   it more run state — your build, your worst moment, what you keep failing at —
   would let it be pointed rather than generic.

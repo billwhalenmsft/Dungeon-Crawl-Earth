@@ -8,6 +8,8 @@
  * unavailable.
  */
 
+import { clips } from './clips';
+
 export type VoicePriority =
   /** Interrupts whatever is speaking. Deaths, bosses, ceremonies. */
   | 'critical'
@@ -38,6 +40,8 @@ export type ProfileName = keyof typeof PROFILES;
 interface QueuedLine {
   text: string;
   profile: VoiceProfile;
+  /** Cast member id — a recorded clip is preferred over synthesis when set. */
+  speaker?: string;
   onStart?: () => void;
   onEnd?: () => void;
 }
@@ -137,8 +141,12 @@ export class Narrator {
     profile: ProfileName | VoiceProfile = 'system',
     priority: VoicePriority = 'normal',
     hooks?: { onStart?: () => void; onEnd?: () => void },
+    speaker?: string,
   ): void {
-    if (!this.synth || !this.enabled || !text.trim()) {
+    // A recorded performance only needs an <audio> element, so clips work even
+    // where the speech engine is missing — but the master switch still rules.
+    const hasClip = speaker ? clips.has(speaker, text) : false;
+    if ((!this.synth && !hasClip) || !this.enabled || !text.trim()) {
       hooks?.onEnd?.();
       return;
     }
@@ -155,7 +163,8 @@ export class Narrator {
     }
     if (priority === 'critical') {
       this.queue = [];
-      this.synth.cancel();
+      clips.stop();
+      this.synth?.cancel();
       this.speaking = false;
     }
     // A backed-up queue means the System is narrating things that happened a
@@ -163,7 +172,13 @@ export class Narrator {
     if (this.queue.length > 3) this.queue.splice(0, this.queue.length - 3);
 
     const resolved: VoiceProfile = typeof profile === 'string' ? PROFILES[profile] : profile;
-    this.queue.push({ text: line, profile: resolved, onStart: hooks?.onStart, onEnd: hooks?.onEnd });
+    this.queue.push({
+      text: line,
+      profile: resolved,
+      speaker,
+      onStart: hooks?.onStart,
+      onEnd: hooks?.onEnd,
+    });
     this.pump();
   }
 
@@ -180,9 +195,22 @@ export class Narrator {
   }
 
   private pump(): void {
-    if (!this.synth || this.speaking) return;
+    if (this.speaking) return;
     const next = this.queue.shift();
     if (!next) return;
+
+    // The cast's authored lines exist as recorded clips — a real performance
+    // beats synthesis every time one is available.
+    if (next.speaker && clips.has(next.speaker, next.text)) {
+      this.playClip(next);
+      return;
+    }
+
+    if (!this.synth) {
+      next.onEnd?.();
+      this.pump();
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(next.text);
     const profile = next.profile;
@@ -223,6 +251,39 @@ export class Narrator {
     }
   }
 
+  private playClip(next: QueuedLine): void {
+    let finished = false;
+    const finish = (): void => {
+      if (finished) return;
+      finished = true;
+      this.speaking = false;
+      this.stopWatchdog();
+      next.onEnd?.();
+      this.pump();
+    };
+
+    this.speaking = true;
+    this.startWatchdog(estimateDuration(next.text, 1) * 2, finish);
+    const playback = clips.play(next.speaker!, next.text, next.profile.volume * this.volume);
+    next.onStart?.();
+    void playback.started.then((ok) => {
+      if (!ok) {
+        // Could not start (autoplay policy, decode error): perform it live
+        // in the character's register instead of dropping the line.
+        this.speaking = false;
+        this.stopWatchdog();
+        if (this.synth && !finished) {
+          finished = true;
+          this.queue.unshift({ ...next, speaker: undefined });
+          this.pump();
+          return;
+        }
+        finish();
+      }
+    });
+    void playback.done.then(finish);
+  }
+
   private startWatchdog(estimatedMs: number, finish: () => void): void {
     this.stopWatchdog();
     this.watchdog = window.setTimeout(finish, estimatedMs * 2 + 5000);
@@ -261,6 +322,7 @@ export class Narrator {
     this.speaking = false;
     this.stopKeepAlive();
     this.stopWatchdog();
+    clips.stop();
     try {
       this.synth?.cancel();
     } catch {
