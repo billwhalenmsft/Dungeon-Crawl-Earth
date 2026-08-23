@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dungeon Crawler Earth — an unofficial fan game</title>
+<meta name="description" content="Project page for Dungeon Crawler Earth, an unofficial, non-commercial fan game inspired by Matt Dinniman's Dungeon Crawler Carl. Not playable publicly — shared for the author's review first." />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128250;</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151d; --panel2: #171b25; --border: #242a36;
+    --text: #d6dae2; --dim: #79808e; --accent: #f0a63c; --green: #7fd8a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(circle at 50% 0%, rgba(240,166,60,.06), transparent 60%), var(--bg);
+    color: var(--text); font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 1.75; -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 22px 80px; }
+  .banner {
+    border: 1px solid var(--accent); border-radius: 6px; background: rgba(240,166,60,.07);
+    padding: 14px 18px; font-size: 13px; color: #e8c88a; margin-bottom: 44px;
+  }
+  h1 { font-size: clamp(30px, 6vw, 46px); letter-spacing: .05em; margin: 0 0 6px; }
+  h1 span { color: var(--accent); }
+  .tagline { color: var(--dim); margin: 0 0 40px; max-width: 620px; }
+  h2 {
+    font-size: 12px; letter-spacing: .28em; color: var(--accent); font-weight: 700;
+    margin: 56px 0 16px; text-transform: uppercase;
+  }
+  p { margin: 0 0 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 20px 24px; margin-bottom: 14px;
+  }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shots figure { margin: 0; }
+  .shots img {
+    width: 100%; display: block; border: 1px solid var(--border); border-radius: 6px;
+  }
+  .shots figcaption { font-size: 12px; color: var(--dim); padding: 8px 2px 0; }
+  .shots .wide { grid-column: 1 / -1; }
+  .voice { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .voice .who { flex: 1; min-width: 240px; }
+  .voice .who strong { color: var(--accent); }
+  .voice .who em { display: block; color: var(--dim); font-size: 12.5px; font-style: italic; }
+  audio { height: 36px; max-width: 100%; }
+  ul { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 10px; }
+  li strong { color: var(--green); }
+  .footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--dim); font-style: italic; }
+  a { color: var(--accent); }
+  @media (max-width: 640px) { .shots { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner">
+    <strong>Unofficial fan project — not playable here, on purpose.</strong>
+    This page exists so the author can see the project before anything is
+    released. It is non-commercial, unaffiliated with Matt Dinniman or his
+    publishers, and comes down or changes on request, no questions asked.
+  </div>
+
+  <h1>DUNGEON CRAWLER <span>EARTH</span></h1>
+  <p class="tagline">
+    A fan-made, browser-based roguelike inspired by <em>Dungeon Crawler
+    Carl</em> — where you play an original crawler on the Earth season,
+    and the System narrates your entire run out loud.
+  </p>
+
+  <h2>What it is</h2>
+  <div class="card">
+    <p>
+      A turn-based dungeon crawler in the spirit of the books: procedurally
+      generated floors on a collapse timer, loot boxes from Bronze to
+      Celestial, achievements that pay out, sponsors, and an audience meter
+      that makes <em>being entertaining</em> a second win condition —
+      flashy kills and near-death moments grow your viewers, and viewers
+      improve your loot.
+    </p>
+    <p>
+      The player is deliberately <strong>not</strong> Carl. You are your own
+      crawler on the same season; the famous party exists in the season's
+      broadcast chatter but never appears on your floor, so the game stays
+      out of the books' own story.
+    </p>
+    <p>
+      The signature feature is the voice: the System AI reads the narration
+      aloud through the browser's speech engine, and the rest of the cast —
+      a bopca shopkeeper, a Borant PR liaison, an after-show host, four floor
+      bosses — answer back in recorded, individually cast voices.
+    </p>
+  </div>
+
+  <h2>Hear the cast</h2>
+  <div class="card voice">
+    <div class="who"><strong>Gridlock</strong><em>Floor Boss of the Iron Tangle. Every train on Earth, fused and furious.</em></div>
+    <audio controls preload="none" src="media/gridlock.wav"></audio>
+  </div>
+  <div class="card voice">
+    <div class="who"><strong>Pergo</strong><em>The bopca who staffs your safe rooms. Contractually cheerful.</em></div>
+    <audio controls preload="none" src="media/pergo.wav"></audio>
+  </div>
+  <div class="card voice">
+    <div class="who"><strong>The Curator</strong><em>Keeper of the seventh floor — the one no crawler ever explored.</em></div>
+    <audio controls preload="none" src="media/curator.wav"></audio>
+  </div>
+  <div class="card voice">
+    <div class="who"><strong>Odette</strong><em>Former crawler. Host of the after-show. Wants you on it.</em></div>
+    <audio controls preload="none" src="media/odette.wav"></audio>
+  </div>
+  <p style="color:var(--dim); font-size:12.5px; margin-top:10px;">
+    No audiobook audio is used anywhere, and no narrator's voice is cloned or
+    imitated. These are original castings generated with open-source speech
+    synthesis from openly licensed voice models (LibriTTS-R, CC&nbsp;BY&nbsp;4.0).
+    The one-performer-many-voices <em>approach</em> is the homage.
+  </p>
+
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <figure class="wide">
+      <img src="media/screenshot-ceremony.png" alt="The class selection ceremony: the System addresses the crawler by name and offers two permanent designations." loading="lazy" />
+      <figcaption>Class selection interrupts the descent after floor two — permanent, spoken aloud, no appeals.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/screenshot-floor.png" alt="A dungeon floor with the broadcast log, sponsor messages, and achievement toasts." loading="lazy" />
+      <figcaption>A floor mid-run: the broadcast log, sponsors, achievements.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/screenshot-lootbox.png" alt="A Platinum loot box reveal showing three items and a gold payout." loading="lazy" />
+      <figcaption>A Platinum box does its job.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/screenshot-cast.png" alt="The audio panel listing the cast of characters, each with an audition button." loading="lazy" />
+      <figcaption>The cast panel — every character can be auditioned.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/screenshot-title.png" alt="The title screen with the unofficial fan game disclaimer." loading="lazy" />
+      <figcaption>The title screen, disclaimer on the front door.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Where the lines were drawn</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Facts from canon, words from us.</strong> Floor names, box
+        types, boss ranks and character roles follow the books; every line of
+        dialogue, narration and item text was written for this project.
+        Nothing is copied from the books, the audiobooks, or the wikis.</li>
+      <li><strong>No audio from the audiobooks; no voice cloning.</strong>
+        The recorded cast is original, from openly licensed voice models.</li>
+      <li><strong>Non-commercial, clearly labeled, takedown on request.</strong>
+        Nothing is sold, and nothing will be.</li>
+      <li><strong>Not playable publicly.</strong> The game runs locally from
+        source only, until the author has seen it and is comfortable.</li>
+      <li><strong>The dream feature stays unbuilt.</strong> A mode where you
+        play Carl and Princess Donut themselves is the thing we would most
+        love to make — with the author's explicit blessing, or not at all.</li>
+    </ul>
+  </div>
+
+  <h2>Under the hood</h2>
+  <div class="card">
+    <p>
+      Built in TypeScript with no engine and no runtime dependencies: a
+      deterministic, seedable simulation (114 automated tests, including a
+      headless autopilot used to tune difficulty), a canvas renderer, sound
+      synthesized entirely in the browser, and a voice pipeline that
+      pre-renders every authored cast line. Free and open source.
+    </p>
+  </div>
+
+  <div class="footer">
+    Dungeon Crawler Earth is an unofficial, non-commercial fan project
+    inspired by <em>Dungeon Crawler Carl</em> by Matt Dinniman. It is not
+    affiliated with, endorsed by, or connected to the author, his publishers,
+    or the audiobook's producers. All game text on this page and in the
+    project is original. Contact: the project owner, via the repository.
+  </div>
+</main>
+</body>
+</html>

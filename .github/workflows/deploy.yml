@@ -1,7 +1,7 @@
-# Build and deploy the game to GitHub Pages, so sharing it is a link rather
-# than a checkout. The configure-pages step enables Pages automatically on
-# first run. The Vite build already uses relative asset paths (base: './'),
-# so it works from a project subpath with no configuration.
+# Deploy the project INFO PAGE (site/) to GitHub Pages — deliberately not the
+# playable game. The game stays local-only (npm run dev) until the author has
+# seen the project; to publish the game later, change the upload path below
+# from `site` to `dist`. The build and tests still run first as a CI gate.
 name: Deploy to GitHub Pages
 
 on:
@@ -39,7 +39,8 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          # The info page, not the game. Swap to `dist` to publish the game.
+          path: site
 
   deploy:
     needs: build

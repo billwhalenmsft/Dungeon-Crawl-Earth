@@ -63,9 +63,10 @@ optimism — and not a substitute for asking.
 > the sponsor spots, and class selection interrupts you at the end of the
 > second floor, where it belongs.
 >
-> Before showing it to anyone else, I wanted you to see it first. All the
-> text in it is original — nothing is lifted from the books or audiobooks,
-> and nobody's voice is cloned. It's playable in a browser here: [link].
+> Before showing it to anyone else — or making it playable anywhere — I
+> wanted you to see it first. All the text in it is original, nothing is
+> lifted from the books or audiobooks, and nobody's voice is cloned. Here's
+> a page with screenshots and a few of the character voices: [link].
 >
 > If you're not comfortable with any of it — or all of it — say the word and
 > I'll change or remove whatever you like. And if you're ever open to a fan
@@ -74,11 +75,13 @@ optimism — and not a substitute for asking.
 
 ## Making the link
 
-The repository deploys to GitHub Pages automatically (see
-`.github/workflows/deploy.yml`). One-time setup: repository **Settings →
-Pages → Source: GitHub Actions**. After the next push, the game is live at
-the repository's Pages URL — that's the link for the note above.
+The repository deploys an **info page** to GitHub Pages automatically (see
+`.github/workflows/deploy.yml` and `site/`) — screenshots, voice samples and
+the IP posture, deliberately **not** the playable game. The game stays
+local-only (`npm run dev`) until the author has seen the project; publishing
+it later is a one-line change in the workflow (upload `dist` instead of
+`site`).
 
-A private alternative, if the repo shouldn't be public yet: `npm run build`
-produces a static `dist/` folder that any static host (Netlify drop,
-Cloudflare Pages, a zip file) can serve.
+One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
+After the next push the page is live at the repository's Pages URL — that's
+the link for the note above.
