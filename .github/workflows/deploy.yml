@@ -34,9 +34,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
-        with:
-          # Enable Pages on first run, so no manual settings step is needed.
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           # The info page, not the game. Swap to `dist` to publish the game.
