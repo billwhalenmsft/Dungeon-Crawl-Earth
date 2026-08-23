@@ -236,6 +236,11 @@ castings from openly licensed voice models (LibriTTS-R, CC BY 4.0).
 Keep it non-commercial. Selling or widely distributing this would require a
 license from the rightsholder.
 
+The plan is to show this to the author before it goes further —
+[docs/SHARING.md](docs/SHARING.md) collects the project's IP posture in one
+place, a draft note to him, and the one-click GitHub Pages setup that turns
+this repo into a shareable link.
+
 Nothing is saved except the run you're on, in `localStorage`. Die and it's gone.
 Audio preferences persist separately, so your chosen voice survives a death.
 

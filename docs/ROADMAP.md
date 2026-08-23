@@ -65,6 +65,26 @@ The premise has room the current build doesn't use:
 - **Directed events**: the show cutting to your floor, doubling viewer gain and
   monster aggression for twenty turns.
 
+## Playing as the Royal Court
+
+The most-wanted future feature: a mode where you play Carl and Princess Donut
+themselves. It is deliberately unbuilt, in this order, for one reason — it
+stages the author's actual protagonists, so it happens with Matt Dinniman's
+explicit blessing or not at all (see [SHARING.md](SHARING.md)).
+
+What it takes technically, when that day comes:
+
+- **Carl** is an unarmed-scaling build (fists and famous feet) with an
+  explosives kit — the combat system already supports unarmed kills and blast
+  skills, so his loadout is mostly data.
+- **Donut** is a charisma monster with Magic Missile — the audience economy
+  was practically built for her — but she needs **Mongo**, and a pet requires
+  the ally-actor work (a monster-targeting distance field and a faction that
+  fights for the player). That is the real engineering line item.
+- **Two protagonists** means either an AI-controlled partner or the co-op
+  path in the multiplayer section below. Canonically they are inseparable,
+  which makes this feature a natural co-op flagship.
+
 ## Multiplayer
 
 This is why the architecture is shaped the way it is, and it is deliberately not
