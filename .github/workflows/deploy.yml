@@ -1,7 +1,7 @@
 # Build and deploy the game to GitHub Pages, so sharing it is a link rather
-# than a checkout. One-time setup: repo Settings -> Pages -> Source: "GitHub
-# Actions". The Vite build already uses relative asset paths (base: './'), so
-# it works from a project subpath with no configuration.
+# than a checkout. The configure-pages step enables Pages automatically on
+# first run. The Vite build already uses relative asset paths (base: './'),
+# so it works from a project subpath with no configuration.
 name: Deploy to GitHub Pages
 
 on:
@@ -34,6 +34,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
+        with:
+          # Enable Pages on first run, so no manual settings step is needed.
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
