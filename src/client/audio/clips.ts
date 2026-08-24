@@ -1,6 +1,17 @@
 import { voiceLineHash } from '../../core/voicehash';
 
 /**
+ * Single-file builds (the private play artifact) embed every clip as a data
+ * URI under this global instead of shipping a voices/ directory. When it is
+ * present, no network is touched at all.
+ */
+declare global {
+  interface Window {
+    __DCE_EMBEDDED_VOICES?: Record<string, string>;
+  }
+}
+
+/**
  * Recorded voice clips for the cast.
  *
  * Every authored line for the bosses, Sixth and the Announcer is pre-rendered
@@ -21,6 +32,11 @@ class ClipLibrary {
   async load(): Promise<void> {
     if (this.loaded) return;
     this.loaded = true;
+    const embedded = typeof window !== 'undefined' ? window.__DCE_EMBEDDED_VOICES : undefined;
+    if (embedded) {
+      for (const hash of Object.keys(embedded)) this.available.add(hash);
+      return;
+    }
     try {
       const response = await fetch('voices/manifest.json');
       if (!response.ok) return;
@@ -44,7 +60,8 @@ class ClipLibrary {
    */
   play(speaker: string, text: string, volume: number): { started: Promise<boolean>; done: Promise<void> } {
     const hash = voiceLineHash(speaker, text);
-    const audio = new Audio(`voices/${hash}.ogg`);
+    const embedded = typeof window !== 'undefined' ? window.__DCE_EMBEDDED_VOICES : undefined;
+    const audio = new Audio(embedded?.[hash] ?? `voices/${hash}.ogg`);
     audio.volume = Math.max(0, Math.min(1, volume));
 
     let finish: () => void = () => {};

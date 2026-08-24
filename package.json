@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "balance": "vite-node scripts/balance.ts",
     "smoke": "vite preview --port 4173 & sleep 3 && node scripts/smoke.mjs; kill %1",
-    "voices": "vite-node scripts/voice-lines.ts > voice-lines.json && python3 scripts/generate_voices.py voice-lines.json && rm -f voice-lines.json"
+    "voices": "vite-node scripts/voice-lines.ts > voice-lines.json && python3 scripts/generate_voices.py voice-lines.json && rm -f voice-lines.json",
+    "singlefile": "vite build && node scripts/build-single-file.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

@@ -33,6 +33,13 @@ Or build a static bundle you can host anywhere:
 npm run build && npm run preview
 ```
 
+Or package the entire game — voice clips and all — into one self-contained
+HTML file that runs from anywhere with no server:
+
+```bash
+npm run singlefile     # -> dungeon-crawler-earth.html (~2 MB)
+```
+
 ## You are the crawler
 
 You play your own crawler, not Carl — the same structure as every good
