@@ -21,6 +21,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # CI gate: typecheck/test/build must always pass, independent of whether
+  # GitHub Pages happens to be configured for this repo. Keeping this job
+  # free of any Pages calls means a Pages permission/setup problem never
+  # shows up as a failure here.
   build:
     runs-on: ubuntu-latest
     steps:
@@ -33,17 +37,34 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Pages deployment is split into its own job so a Pages-side issue (for
+  # example, Pages not yet enabled for this repository) doesn't fail the CI
+  # gate above. NOTE: the GITHUB_TOKEN cannot create/enable a Pages site for
+  # the first time — that is an admin-only operation. If this job fails with
+  # "Resource not accessible by integration" on the configure-pages step, go
+  # to Settings > Pages > Build and deployment > Source and set it to
+  # "GitHub Actions" once; subsequent runs will then succeed automatically.
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
         with:
-          # Enable Pages on first run, so no manual settings step is needed.
-          enablement: true
+          # The GITHUB_TOKEN cannot perform the one-time Pages site creation
+          # (that's admin-only), so don't attempt it here — it would just
+          # fail with "Resource not accessible by integration" every run
+          # until Pages is enabled manually. Once enabled, this step simply
+          # reads the existing configuration.
+          enablement: false
       - uses: actions/upload-pages-artifact@v3
         with:
           # The info page, not the game. Swap to `dist` to publish the game.
           path: site
 
   deploy:
-    needs: build
+    needs: pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
