@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Everything Must Go</title>
-<meta name="claude:search" content="Everything Must Go is an original third-person 3D survival RPG that runs in the browser. Earth has been repossessed and every person on it is a numbered lot in a cosmic auction. Create a character, explore an open world, fight, loot crates, choose a class, recruit or rob rival survivors, please the bidders and beat the Merry before the hammer falls. Voiced characters, adaptive music.">
+<title>Every Floor Is Worse</title>
+<meta name="claude:search" content="Every Floor Is Worse is an original third-person 3D dungeon crawler that runs in the browser. Earth failed its inspection and everybody left was moved downstairs, into a collapsing dungeon that is also the biggest show in nine galaxies. Create a crawler, explore open caverns, fight, open loot boxes, choose a class, recruit or rob other survivors, and get to the stairs before the floor falls in. With a furious talking goose, a system voice that notices everything, a chat show between floors, voiced characters and adaptive music.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 </head>
@@ -11,19 +11,20 @@
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="world" aria-hidden="true"></div>
 <div id="hud" aria-hidden="true">
-  <div id="lot" class="tag"><small>Lot 4117</small><strong><i>$</i><span id="price">12</span></strong><em id="next"></em><div id="bids"></div></div>
+  <div id="lot" class="tag"><small><i></i>Live, crawler 4117</small><strong id="price">2.2K</strong><span class="v">viewers</span><em id="next"></em><div id="bids"></div></div>
   <div id="track"></div>
   <div id="compass"><div id="needle"></div><div id="marks"></div></div>
   <div id="bossbar"><p>The Merry</p><div class="bar"><i id="bossf"></i></div></div>
   <div id="sale"><strong id="clock">20:00</strong><span id="lots"></span></div>
   <div id="feed"></div>
-  <div id="vitals"><div id="lvl"><span>1</span></div><div><div class="bar hp"><b id="hpg"></b><i id="hpf"></i><u id="shf"></u><span id="hpt"></span></div><div class="bar st"><i id="stf"></i></div><div class="bar xp"><i id="xpf"></i></div></div><div id="snack"><span class="ic" data-i="bread"></span><b id="snackn">0</b><kbd>Q</kbd></div></div>
+  <div id="vitals"><div id="lvl"><span>1</span></div><div><div class="bar hp"><b id="hpg"></b><i id="hpf"></i><u id="shf"></u><span id="hpt"></span></div><div class="bar st"><i id="stf"></i></div><div class="bar xp"><i id="xpf"></i></div></div><div id="snack"><span class="ic" data-i="bread"></span><b id="snackn">0</b><kbd>Q</kbd></div><div id="boxn" hidden><svg class="bxs" viewBox="0 0 64 60" aria-hidden="true"><path d="M6 24 32 34v24L6 46Z" fill="#ffd23f"/><path d="M58 24 32 34v24l26-12Z" fill="#c79a1c"/><path d="M6 24 32 14l26 10-26 10Z" fill="#ffe68a"/></svg><b></b><kbd>B</kbd></div></div>
   <div id="team"></div>
   <div id="skills"></div>
   <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hm"><i></i><i></i><i></i><i></i></div><div id="chg"><i></i></div><div id="hurts"></div>
   <div id="use"><kbd>E</kbd><span></span><i></i></div>
   <div id="toasts"></div><div id="tip"></div><div id="warn"></div>
   <div id="deal" class="tag"></div>
+  <div id="notice"></div><div id="mon"></div>
   <div id="ttl"><h2></h2><p></p></div>
   <div id="pad"><button id="t-hit" aria-label="Hit"></button><button id="t-heavy">Heavy</button><button id="t-roll">Roll</button><button id="t-jump">Jump</button><button id="t-aim">Aim</button><button id="t-use">Use</button><button id="t-snack">Snack</button><button id="t-bag">Bag</button><button id="t-perk">Perk</button><button id="t-deal">Sign</button></div>
 </div>
@@ -31,29 +32,30 @@
 <button id="pausebtn" aria-label="Pause">II</button>
 
 <main id="title">
-  <h1><span>Everything</span><span>Must Go</span></h1>
-  <p>Earth missed a payment. You are lot 4,117. Survive the evening, raise your price, and do not still be standing here when the hammer falls.</p>
-  <div class="row"><button id="new" class="big">Step out of the crate</button><button id="cont" class="plain" hidden></button></div>
+  <h1><span>Every Floor</span><span>Is Worse</span></h1>
+  <p>Earth failed its inspection. Everybody left was moved downstairs, on live television. You are crawler 4,117. Get to the stairs before the ceiling does.</p>
+  <div class="row"><button id="new" class="big">Enter the dungeon</button><button id="cont" class="plain" hidden></button></div>
   <p class="fine">Best on a computer with a mouse and headphones. A controller works too.</p>
 </main>
 
 <section id="create">
-  <header><h2>Catalogue entry</h2><button id="dice" class="plain">Surprise me</button></header>
+  <header><h2>Your crawler</h2><button id="dice" class="plain">Surprise me</button></header>
   <div id="cform"></div>
-  <footer><button id="back" class="plain">Back</button><button id="go" class="big">Climb in</button></footer>
+  <footer><button id="back" class="plain">Back</button><button id="go" class="big">Go down</button></footer>
 </section>
 
 <section id="talk"><div class="tag"><h3></h3><p></p></div><div id="choices"></div></section>
+<button id="skiptv" class="plain">Skip the interview</button><p id="tvnote" role="status"></p>
 <section id="panel"><nav id="tabs"></nav><div id="pbody"></div></section>
-<section id="pause" class="sheet"><h2>Bidding is paused</h2>
+<section id="pause" class="sheet"><h2>Paused. They can wait</h2>
   <dl id="keys"></dl>
   <div class="sets"><label>Mouse speed<input id="s-sens" type="range" min="0.2" max="3" step="0.05"></label><label>Volume<input id="s-vol" type="range" min="0" max="1" step="0.05"></label><label>Music<input id="s-mus" type="range" min="0" max="1" step="0.05"></label><label>Voices<input id="s-vox" type="range" min="0" max="1" step="0.05"></label>
   <label>Graphics<select id="s-q"><option value="-1">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label><label class="ck"><input id="s-inv" type="checkbox">Invert up and down</label></div>
-  <div class="row"><button id="resume" class="big">Resume</button><button id="quit" class="plain">Leave the sale</button></div></section>
-<section id="between" class="sheet"><h2>Going down</h2><div id="bsum"></div><button id="down" class="big">Next level</button></section>
-<section id="dead" class="sheet"><div class="stamp">Damaged</div><h2>Lot withdrawn</h2><p id="cause"></p><div id="dsum"></div><div class="row"><button id="again" class="big">Try this level again</button><button id="fresh" class="plain">Start as someone new</button></div></section>
-<section id="fail" class="sheet"><h2>The lamp won’t switch on</h2><p>This game needs WebGL 2. Turn on hardware acceleration in your browser settings, or try a recent Chrome, Edge, Firefox or Safari.</p></section>
-<div id="load"><p>Unpacking the planet</p></div>
+  <div class="row"><button id="resume" class="big">Resume</button><button id="quit" class="plain">Quit to title</button></div></section>
+<section id="between" class="sheet"><h2>Going down</h2><div id="bsum"></div><button id="down" class="big">Next floor</button></section>
+<section id="dead" class="sheet"><div class="stamp">Cancelled</div><h2>You died</h2><p id="cause"></p><div id="dsum"></div><div class="row"><button id="again" class="big">Try this floor again</button><button id="fresh" class="plain">Start as someone new</button></div></section>
+<section id="fail" class="sheet"><h2>The dungeon won’t open</h2><p>This game needs WebGL 2. Turn on hardware acceleration in your browser settings, or try a recent Chrome, Edge, Firefox or Safari.</p></section>
+<div id="load"><p>Moving Earth downstairs</p></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
