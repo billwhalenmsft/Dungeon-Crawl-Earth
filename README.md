@@ -257,3 +257,7 @@ is the trade-off for not shipping audio or calling out to a service. If your
 system has none, the audio panel says so and the game plays on in silence.
 
 MIT licensed.
+
+## Also in this repository
+
+[`late-checkout/`](late-checkout/) is a separate, original first-person 3D action game. It shares no code, characters or setting with the fan game above.

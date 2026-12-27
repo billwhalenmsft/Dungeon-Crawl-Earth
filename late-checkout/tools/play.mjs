@@ -1,0 +1,6 @@
+// Drive the real game headlessly: node tools/play.mjs outdir "js evaluated with (game)" ...
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [dir, ...steps] = process.argv.slice(2); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const p = await b.newPage({ viewport: { width: +(process.env.W ?? 800), height: +(process.env.H ?? 450) } }); const logs = new Set(); p.on('console', (m) => { if (m.type() === 'error') logs.add(m.text().slice(0, 900)); }); p.on('pageerror', (e) => logs.add('PAGEERROR ' + (e.stack ?? e.message).slice(0, 700)));
+await p.goto(process.env.URL ?? 'http://localhost:5180/'); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); await p.addScriptTag({ path: new URL('bot.js', import.meta.url).pathname }); let i = 0;
+for (const s of steps) { const r = await p.evaluate(`(async()=>{const game=window.game; const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); ${s} })()`); if (r !== undefined) console.log(JSON.stringify(r)); if (!process.env.NOSHOT) await p.screenshot({ path: `${dir}/p${i++}.png`, timeout: 90000 }); } console.log([...logs].join('\n') || 'no errors'); await b.close();

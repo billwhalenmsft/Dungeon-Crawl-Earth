@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Late Checkout</title>
+<meta name="claude:search" content="Late Checkout is a first-person 3D action game set in an endless Art Deco hotel under the street. Players fight porcelain bellhops, haunted linen and living lamps with a rivet gun, a champagne shotgun and an electric arc weapon, choose upgrades in the lift, and face the Concierge. A fast browser FPS roguelite with voice acting and adaptive swing music.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap">
+</head>
+<body data-state="title">
+<canvas id="c" aria-label="Game view"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="xh"><i></i><i></i><i></i><i></i><b></b></div><div id="hm"><i></i><i></i><i></i><i></i></div><div id="hurts"></div>
+  <div id="mark"><svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12Z"/></svg><span id="markd"></span></div>
+  <div id="hpw"><strong id="hp">100</strong><div class="bar"><i id="hpf"></i></div><div id="dash"></div></div>
+  <div id="gun"><div><strong id="am">32</strong><span id="ams"></span></div><p id="wn"></p><ol><li id="w0">1</li><li id="w1">2</li><li id="w2">3</li></ol><div id="bell"><i id="bellf"></i><span>Q</span></div></div>
+  <div id="till"><strong id="tips">0</strong><span>tips</span><b id="combo"></b><p id="rank"></p><div id="tipfeed"></div></div>
+  <div id="boss"><p>The Concierge</p><div class="bar"><i id="bossf"></i></div></div>
+  <div id="notes"></div><div id="ttl"><h2 id="tt"></h2><p id="ts"></p></div>
+  <div id="pad"><button id="t-fire" aria-label="Fire"></button><button id="t-jump">Jump</button><button id="t-dash">Dash</button><button id="t-hit">Hit</button><button id="t-bell">Bell</button><button id="t-swap">Swap</button></div>
+</div>
+<p id="sub" role="status"></p>
+<button id="pausebtn" aria-label="Pause">II</button>
+
+<main id="title">
+  <h1>Late<br>Checkout</h1>
+  <p>You came to fix the lift. It has gone past the last basement, and the staff would like a word.</p>
+  <button id="go" class="big">Check in</button>
+  <dl><div><dt>WASD</dt><dd>move</dd></div><div><dt>Mouse</dt><dd>aim, fire</dd></div><div><dt>Shift</dt><dd>dash</dd></div><div><dt>Space ×2</dt><dd>jump</dd></div><div><dt>F or right click</dt><dd>spanner, returns shots</dd></div><div><dt>Q</dt><dd>throw bell</dd></div></dl>
+  <p id="best"></p><p class="fine">Best with headphones, on a computer with a mouse.</p>
+</main>
+<section id="pause" class="sheet"><h2>One moment, please</h2>
+  <label>Mouse speed<input id="s-sens" type="range" min="0.2" max="3" step="0.05"></label><label>Volume<input id="s-vol" type="range" min="0" max="1" step="0.05"></label><label>Music<input id="s-mus" type="range" min="0" max="1" step="0.05"></label><label>Voices<input id="s-vox" type="range" min="0" max="1" step="0.05"></label>
+  <label>Graphics<select id="s-q"><option value="-1">Automatic</option><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
+  <button id="resume" class="big">Resume</button><button id="quit" class="plain">Leave the hotel</button></section>
+<section id="lift" class="sheet"><p id="wintext" hidden>You have checked out the Concierge. The lift, however, only goes one way.</p><div id="winsum" class="sums"></div><h2>Choose an amenity</h2><p id="purse"></p><div id="cards"></div><button id="next" class="big" disabled></button></section>
+<section id="dead" class="sheet"><h2>Your stay has ended</h2><div id="sum" class="sums"></div><button id="again" class="big">Check in again</button></section>
+<section id="fail" class="sheet"><h2>The lights won’t come on</h2><p>This game needs WebGL 2. Turn on hardware acceleration in your browser settings, or try a recent Chrome, Edge, Firefox or Safari.</p></section>
+<div id="load"><p>Polishing the brass</p></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
