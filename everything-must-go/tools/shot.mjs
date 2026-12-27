@@ -1,0 +1,3 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [out, url, w = 1280, h = 600] = process.argv.slice(2); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: +w, height: +h } }); const L = new Set(); p.on('console', (m) => { if (m.type() === 'error') L.add(m.text().slice(0, 1200)); }); p.on('pageerror', (e) => L.add(String(e.stack).slice(0, 600)));
+await p.goto(url); await p.waitForFunction(() => window.ready, null, { timeout: 60000 }).catch(() => L.add('timeout')); await p.screenshot({ path: out }); console.log([...L].join('\n') || 'ok'); await b.close();
