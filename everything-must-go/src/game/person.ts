@@ -38,7 +38,7 @@ export class Person {
   gpow() { const k = this.kit.ranged; return k ? k.pow * (1 + k.up * 0.12) * (1 + this.M.shot + (this.mist > 0 ? 0.4 : 0)) : 0; }
   /** Rough strength, used by rivals to decide who to be polite to. */
   might() { return this.lvl * 14 + score(this.kit.melee) * 0.5 + score(this.kit.ranged) * 0.3 + score(this.kit.body) * 0.5 + this.hp * 0.2; }
-  need() { return Math.round(34 * 1.33 ** (this.lvl - 1)); }
+  need() { return Math.round(75 * 1.36 ** (this.lvl - 1)); }
   fwd(o = new V()) { return o.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   chest(o = new V()) { return o.set(this.p.x, this.p.y + (this.down > 0 ? 0.6 : 1.15) * this.body.tall, this.p.z); }
   head(o = new V()) { return o.set(this.p.x, this.p.y + 1.62 * this.body.tall, this.p.z); }

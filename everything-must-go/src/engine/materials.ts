@@ -37,4 +37,4 @@ type U = { uFlash: { value: THREE.Color }; uRim: { value: THREE.Color }; uFade: 
 export const uni = (m: THREE.Material) => m.userData.uniforms as U;
 /** Everything that does not flash or fade shares these. */
 export const solid = uber(); export const twoSided = uber({ side: THREE.DoubleSide, key: 'ds' });
-export const swaying = uber({ side: THREE.DoubleSide, key: 'sway', vertex: `vec3 o_=(modelMatrix*\n#ifdef USE_INSTANCING\ninstanceMatrix*\n#endif\nvec4(0.,0.,0.,1.)).xyz; float sw_=max(0.,position.y-.4)*max(0.,position.y-.4)*.006; transformed.xz+=uWind*(sin(uTime*1.3+o_.x*.3+o_.z*.2)+.4*sin(uTime*3.1+position.x*2.+o_.x))*sw_;` });
+export const swaying = uber({ side: THREE.DoubleSide, key: 'sway', frag: `{ float nd_=length(cameraPosition-vW); if(nd_<4.5 && h21(floor(gl_FragCoord.xy))>smoothstep(1.4,4.5,nd_)) discard; }`, vertex: `vec3 o_=(modelMatrix*\n#ifdef USE_INSTANCING\ninstanceMatrix*\n#endif\nvec4(0.,0.,0.,1.)).xyz; float sw_=max(0.,position.y-.4)*max(0.,position.y-.4)*.006; transformed.xz+=uWind*(sin(uTime*1.3+o_.x*.3+o_.z*.2)+.4*sin(uTime*3.1+position.x*2.+o_.x))*sw_;` });
