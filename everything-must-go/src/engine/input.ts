@@ -11,7 +11,8 @@ export class Input {
     addEventListener('touchstart', () => { this.touch = true; document.body.classList.add('touch'); }, { once: true, capture: true });
   }
   /** Must run inside a click. Some embeds refuse pointer lock; then the cursor steers and the screen edges turn. */
-  lock() { if (this.touch) { this.onLock(true); return; } try { const p = this.el.requestPointerLock?.() as unknown as Promise<void> | undefined; if (p?.catch) p.catch(() => this.refuse()); else setTimeout(() => { if (!this.locked) this.refuse(); }, 400); } catch { this.refuse(); } }
+  /** When the mouse was last asked for: a release that arrives just after is old news. */
+  asked = -1e9; lock() { this.asked = performance.now(); if (this.touch) { this.onLock(true); return; } try { const p = this.el.requestPointerLock?.() as unknown as Promise<void> | undefined; if (p?.catch) p.catch(() => this.refuse()); else setTimeout(() => { if (!this.locked) this.refuse(); }, 400); } catch { this.refuse(); } }
   private refuse() { if (this.locked) return; if (this.ever) { setTimeout(() => { if (this.active && !this.locked) (this.el.requestPointerLock?.() as unknown as Promise<void> | undefined)?.catch?.(() => {}); }, 1300); return; } this.noLock = true; this.onLock(true); }
   get free() { return this.noLock; }
   unlock() { this.fire = this.alt = false; if (document.pointerLockElement) document.exitPointerLock(); }
